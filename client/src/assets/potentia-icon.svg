@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" fill="none">
+  <defs>
+    <linearGradient id="ig" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Rounded square background -->
+  <rect x="1" y="1" width="50" height="50" rx="14" fill="url(#ig)"/>
+  
+  <!-- Stylized P letterform -->
+  <path d="M16 13 L16 39 M16 13 L30 13 C36 13 38 17 38 21 C38 25 36 29 30 29 L16 29" 
+        stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  
+  <!-- Orbital ring -->
+  <ellipse cx="24" cy="25" rx="18" ry="7" 
+           stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none"
+           transform="rotate(-30 24 25)"/>
+  
+  <!-- Electron dot -->
+  <circle cx="38" cy="15" r="3" fill="#38bdf8"/>
+  <circle cx="38" cy="15" r="1.5" fill="white"/>
+</svg>
+

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 60" fill="none">
+  <defs>
+    <linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="50%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+    <linearGradient id="ig" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Icon: Stylized "P" with orbital ring -->
+  <g filter="url(#glow)">
+    <!-- Rounded square background -->
+    <rect x="2" y="6" width="48" height="48" rx="14" fill="url(#ig)"/>
+    
+    <!-- Stylized P letterform -->
+    <path d="M18 18 L18 42 M18 18 L32 18 C38 18 40 22 40 26 C40 30 38 34 32 34 L18 34" 
+          stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    
+    <!-- Orbital ring / atom orbit -->
+    <ellipse cx="26" cy="30" rx="18" ry="7" 
+             stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none"
+             transform="rotate(-30 26 30)"/>
+    
+    <!-- Electron dot -->
+    <circle cx="40" cy="20" r="3" fill="#38bdf8"/>
+    <circle cx="40" cy="20" r="1.5" fill="white"/>
+  </g>
+
+  <!-- Wordmark: POTENTIA -->
+  <text x="62" y="40" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif" 
+        font-size="32" font-weight="800" letter-spacing="-0.5" fill="url(#pg)">
+    POTENTIA
+  </text>
+
+  <!-- Tagline -->
+  <text x="63" y="53" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif" 
+        font-size="9" font-weight="600" letter-spacing="2.5" fill="#64748b">
+    ELEVATE STUDENT POTENTIAL
+  </text>
+</svg>
+
