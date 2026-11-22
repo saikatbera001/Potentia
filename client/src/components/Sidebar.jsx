@@ -23,6 +23,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
   const studentLinks = [
     { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/student/dashboard#profile', label: 'Profile & Results', icon: Users },
     { to: '/student/dashboard#performance', label: 'My Performance', icon: BarChart3 },
     { to: '/student/dashboard#iot', label: 'IoT & Emotion Analytics', icon: Cpu },
     { to: '/student/dashboard#achievements', label: 'Achievements', icon: Award },
