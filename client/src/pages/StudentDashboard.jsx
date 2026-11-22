@@ -36,7 +36,8 @@ import {
   CheckSquare,
   ShieldCheck,
   LayoutGrid,
-  ClipboardCheck
+  ClipboardCheck,
+  AlertTriangle
 } from 'lucide-react';
 
 export default function StudentDashboard() {
@@ -1218,6 +1219,247 @@ export default function StudentDashboard() {
                                 </button>
                               </div>
                             ))}
+                          </div>
+                        </div>
+                      ) : subjectSubTab === 'myattendance' ? (
+                        /* Dedicated Comprehensive My Attendance View */
+                        <div style={{ padding: '28px', borderRadius: '16px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px', flexWrap: 'wrap', gap: '10px' }}>
+                            <div>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontSize: '0.78rem', fontWeight: '700', marginBottom: '4px' }}>
+                                <ClipboardCheck size={15} />
+                                <span>Official Attendance Records • Semester 3</span>
+                              </div>
+                              <h3 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                                My Attendance &amp; Lecture Presence Log
+                              </h3>
+                              <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', margin: '4px 0 0' }}>
+                                {curSubject.name} ({curSubject.code}) • Faculty: <strong>{curSubject.faculty}</strong>
+                              </p>
+                            </div>
+
+                            <button
+                              onClick={() => setSubjectSubTab('overview')}
+                              style={{
+                                background: 'var(--bg-card)',
+                                border: '1px solid var(--border-subtle)',
+                                color: '#3b82f6',
+                                borderRadius: '8px',
+                                padding: '6px 14px',
+                                fontSize: '0.8rem',
+                                fontWeight: '600',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              ← Back to Overview
+                            </button>
+                          </div>
+
+                          {/* Attendance KPI Summary Card */}
+                          <div
+                            style={{
+                              padding: '24px',
+                              borderRadius: '16px',
+                              background: 'var(--bg-card)',
+                              border: '1px solid var(--border-subtle)',
+                              marginBottom: '24px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '24px',
+                              flexWrap: 'wrap'
+                            }}
+                          >
+                            {/* Circular Attendance Donut */}
+                            <div style={{ width: '150px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                              <div style={{ position: 'relative', width: '110px', height: '110px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <svg width="110" height="110" viewBox="0 0 110 110">
+                                  <circle
+                                    cx="55"
+                                    cy="55"
+                                    r="44"
+                                    fill="none"
+                                    stroke="var(--border-subtle)"
+                                    strokeWidth="8"
+                                  />
+                                  <circle
+                                    cx="55"
+                                    cy="55"
+                                    r="44"
+                                    fill="none"
+                                    stroke={curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981'}
+                                    strokeWidth="8"
+                                    strokeDasharray={2 * Math.PI * 44}
+                                    strokeDashoffset={2 * Math.PI * 44 * (1 - curSubject.attendancePercent / 100)}
+                                    strokeLinecap="round"
+                                    transform="rotate(-90 55 55)"
+                                    style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+                                  />
+                                </svg>
+                                <div
+                                  style={{
+                                    position: 'absolute',
+                                    fontWeight: '800',
+                                    fontSize: '1.35rem',
+                                    color: curSubject.attendancePercent < 75 ? '#f43f5e' : 'var(--text-main)'
+                                  }}
+                                >
+                                  {curSubject.attendancePercent}%
+                                </div>
+                              </div>
+                              <span
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '0.7rem',
+                                  fontWeight: '700',
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  background: curSubject.attendancePercent < 75 ? 'rgba(244, 63, 94, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                                  color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981',
+                                  border: `1px solid ${curSubject.attendancePercent < 75 ? 'rgba(244, 63, 94, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`
+                                }}
+                              >
+                                {curSubject.attendancePercent < 75 ? 'Shortage Alert' : 'Eligible for Exams'}
+                              </span>
+                            </div>
+
+                            {/* Stat Numbers */}
+                            <div style={{ flex: '1 1 320px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '14px' }}>
+                              <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                                <span style={{ fontSize: '0.7rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase' }}>CLASSES HELD</span>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--text-main)', margin: '2px 0' }}>{curSubject.classesHeld}</div>
+                                <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>42 total periods</small>
+                              </div>
+
+                              <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                                <span style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: '700', textTransform: 'uppercase' }}>PERIODS ATTENDED</span>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#10b981', margin: '2px 0' }}>
+                                  {curSubject.attendancePercent >= 75 ? '38' : '6'}
+                                </div>
+                                <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Verified in class</small>
+                              </div>
+
+                              <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                                <span style={{ fontSize: '0.7rem', color: curSubject.attendancePercent < 75 ? '#f43f5e' : 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase' }}>PERIODS ABSENT</span>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: curSubject.attendancePercent < 75 ? '#f43f5e' : 'var(--text-main)', margin: '2px 0' }}>
+                                  {curSubject.attendancePercent >= 75 ? '4' : '36'}
+                                </div>
+                                <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Leaves &amp; cuts</small>
+                              </div>
+
+                              <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                                <span style={{ fontSize: '0.7rem', color: '#3b82f6', fontWeight: '700', textTransform: 'uppercase' }}>EXAM ELIGIBILITY</span>
+                                <div style={{ fontSize: '1.1rem', fontWeight: '800', color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', margin: '4px 0 2px' }}>
+                                  {curSubject.attendancePercent < 75 ? 'Shortage (<75%)' : 'Eligible (≥75%)'}
+                                </div>
+                                <small style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Min rule: 75.0%</small>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Attendance Advice / Projection Notice */}
+                          <div
+                            style={{
+                              padding: '14px 18px',
+                              borderRadius: '12px',
+                              background: curSubject.attendancePercent < 75 ? 'rgba(244, 63, 94, 0.08)' : 'rgba(16, 185, 129, 0.08)',
+                              border: `1px solid ${curSubject.attendancePercent < 75 ? 'rgba(244, 63, 94, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`,
+                              marginBottom: '24px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              flexWrap: 'wrap',
+                              gap: '10px'
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              {curSubject.attendancePercent < 75 ? (
+                                <AlertTriangle size={20} color="#f43f5e" />
+                              ) : (
+                                <CheckCircle2 size={20} color="#10b981" />
+                              )}
+                              <div>
+                                <strong style={{ fontSize: '0.86rem', color: 'var(--text-main)', display: 'block' }}>
+                                  {curSubject.attendancePercent < 75 ? 'Attendance Shortage Warning' : 'Good Attendance Standing'}
+                                </strong>
+                                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                                  {curSubject.targetPeriodsMsg}
+                                </span>
+                              </div>
+                            </div>
+                            <span style={{ fontSize: '0.76rem', color: 'var(--text-subtle)', fontWeight: '600' }}>
+                              RFID &amp; Faculty Synced
+                            </span>
+                          </div>
+
+                          {/* Period-by-Period Lecture Presence Table */}
+                          <div style={{ marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <h4 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                              Class Lecture Presence Log
+                            </h4>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>
+                              Showing latest 10 periods
+                            </span>
+                          </div>
+
+                          <div style={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                              <thead>
+                                <tr style={{ background: 'var(--bg-card)', borderBottom: '1px solid var(--border-subtle)' }}>
+                                  <th style={{ textAlign: 'left', padding: '12px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase' }}>Date &amp; Period</th>
+                                  <th style={{ textAlign: 'left', padding: '12px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase' }}>Topic Delivered</th>
+                                  <th style={{ textAlign: 'left', padding: '12px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase' }}>Venue</th>
+                                  <th style={{ textAlign: 'left', padding: '12px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase' }}>Verification</th>
+                                  <th style={{ textAlign: 'center', padding: '12px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.75rem', textTransform: 'uppercase' }}>Status</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {[
+                                  { date: '06 Nov 2026', time: '10:00 AM - 11:30 AM', topic: 'Topic 40: Advanced Search Optimization & Neural Search', venue: 'Room 302', mode: 'RFID Smart Card', present: curSubject.attendancePercent >= 75 },
+                                  { date: '04 Nov 2026', time: '11:45 AM - 01:15 PM', topic: 'Topic 39: Deep Probabilistic Reasoning & Markov Chains', venue: 'Lab 4 (AI Lab)', mode: 'Face Biometric', present: true },
+                                  { date: '01 Nov 2026', time: '10:00 AM - 11:30 AM', topic: 'Topic 38: Hidden Markov Models & Speech Signal Prep', venue: 'Room 302', mode: 'RFID Smart Card', present: curSubject.attendancePercent >= 75 },
+                                  { date: '30 Oct 2026', time: '02:00 PM - 03:30 PM', topic: 'Topic 37: Constraint Satisfaction & Arc Consistency', venue: 'Room 302', mode: 'Faculty Roll Call', present: true },
+                                  { date: '28 Oct 2026', time: '10:00 AM - 11:30 AM', topic: 'Topic 36: Game Tree Pruning & Alpha-Beta Search', venue: 'Room 302', mode: 'RFID Smart Card', present: curSubject.attendancePercent >= 75 },
+                                  { date: '25 Oct 2026', time: '11:45 AM - 01:15 PM', topic: 'Topic 35: Adversarial Search Games (Chess & Checkers)', venue: 'Lab 4 (AI Lab)', mode: 'Face Biometric', present: true },
+                                  { date: '23 Oct 2026', time: '10:00 AM - 11:30 AM', topic: 'Topic 34: First-Order Predicate Logic Resolution', venue: 'Room 302', mode: 'RFID Smart Card', present: false },
+                                  { date: '21 Oct 2026', time: '02:00 PM - 03:30 PM', topic: 'Topic 33: Knowledge Representation & Semantic Nets', venue: 'Room 302', mode: 'RFID Smart Card', present: curSubject.attendancePercent >= 75 },
+                                  { date: '18 Oct 2026', time: '10:00 AM - 11:30 AM', topic: 'Topic 32: Uninformed vs Heuristic A* Traversal', venue: 'Room 302', mode: 'Faculty Roll Call', present: true },
+                                  { date: '16 Oct 2026', time: '11:45 AM - 01:15 PM', topic: 'Topic 31: Introduction to Problem Solving Agents', venue: 'Lab 4 (AI Lab)', mode: 'RFID Smart Card', present: curSubject.attendancePercent >= 75 }
+                                ].map((row, idx) => (
+                                  <tr
+                                    key={idx}
+                                    style={{
+                                      borderBottom: '1px solid var(--border-subtle)',
+                                      background: idx % 2 === 0 ? 'var(--bg-card)' : 'transparent'
+                                    }}
+                                  >
+                                    <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>
+                                      <strong style={{ fontSize: '0.84rem', color: 'var(--text-main)', display: 'block' }}>{row.date}</strong>
+                                      <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>{row.time}</small>
+                                    </td>
+                                    <td style={{ padding: '12px 14px', color: 'var(--text-main)', fontWeight: '500' }}>
+                                      {row.topic}
+                                    </td>
+                                    <td style={{ padding: '12px 14px', color: '#0891b2', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                                      {row.venue}
+                                    </td>
+                                    <td style={{ padding: '12px 14px', color: 'var(--text-subtle)', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+                                      {row.mode}
+                                    </td>
+                                    <td style={{ padding: '12px 14px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                      {row.present ? (
+                                        <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '3px 10px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                                          Present
+                                        </span>
+                                      ) : (
+                                        <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '3px 10px', borderRadius: '6px', background: 'rgba(244, 63, 94, 0.15)', color: '#f43f5e', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+                                          Absent
+                                        </span>
+                                      )}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
                           </div>
                         </div>
                       ) : (
