@@ -28,7 +28,9 @@ import {
   Smile,
   BarChart3,
   TrendingUp,
-  Trophy
+  Trophy,
+  Clock,
+  Users
 } from 'lucide-react';
 
 export default function StudentDashboard() {
@@ -38,6 +40,8 @@ export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== 'undefined') {
       const h = window.location.hash;
+      const raw = decodeURIComponent(h || '').toLowerCase();
+      if (raw.includes('class')) return 'myclass';
       if (h === '#profile') return 'profile';
       if (h === '#iot') return 'iot';
       if (h === '#performance') return 'performance';
@@ -49,7 +53,10 @@ export default function StudentDashboard() {
   useEffect(() => {
     const syncHash = () => {
       const h = window.location.hash;
-      if (h === '#profile') {
+      const raw = decodeURIComponent(h || '').toLowerCase();
+      if (raw.includes('class')) {
+        setActiveTab('myclass');
+      } else if (h === '#profile') {
         setActiveTab('profile');
       } else if (h === '#iot') {
         setActiveTab('iot');
@@ -201,6 +208,7 @@ export default function StudentDashboard() {
         }}>
           {[
             { key: 'dashboard', label: 'Dashboard', icon: GraduationCap },
+            { key: 'myclass', label: 'My Class', icon: BookOpen },
             { key: 'iot', label: 'IoT & Emotion Analytics', icon: Cpu },
             { key: 'profile', label: 'Profile & Results', icon: UserCheck },
             { key: 'performance', label: 'My Performance', icon: BarChart3 },
@@ -384,6 +392,198 @@ export default function StudentDashboard() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
                     <CheckCircle2 size={18} color="#10b981" />
                     <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>Next Evaluation Cycle: <strong>Nov 15, 2026</strong></span>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ===================== MY CLASS TAB ===================== */}
+          {activeTab === 'myclass' && (
+            <>
+              {/* Header */}
+              <div style={{ marginBottom: '28px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4f46e5', fontSize: '0.82rem', fontWeight: '700', marginBottom: '8px' }}>
+                  <BookOpen size={15} />
+                  <span>Class Portal • Session {session}</span>
+                </div>
+                <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
+                  My Class &amp; Academic Routine
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
+                  Department of {dept} • Semester 3 • Section A • Class Mentor: Prof. Aripra Biswas
+                </p>
+              </div>
+
+              {/* Class KPI Summary Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#eef2ff', border: '1px solid #c7d2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4f46e5' }}>
+                      <GraduationCap size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-indigo">Department</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Degree &amp; Batch</span>
+                  <div style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '4px 0 8px' }}>{dept} {session}</div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block' }}>Semester 3 • Section A • Room 302</small>
+                </div>
+
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfdf5', border: '1px solid #a7f3d0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
+                      <UserCheck size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-emerald">HOD / Mentor</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Class Mentor</span>
+                  <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#10b981', margin: '4px 0 8px' }}>Prof. Aripra Biswas</div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block' }}>Office: CS Faculty Block Room 204</small>
+                </div>
+
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfeff', border: '1px solid #a5f3fc', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0891b2' }}>
+                      <Users size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-cyan">Class Strength</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Enrolled Students</span>
+                  <div style={{ fontSize: '1.6rem', fontWeight: '800', color: '#0891b2', margin: '4px 0 8px' }}>58 Students</div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block' }}>Average Attendance: 94.6%</small>
+                </div>
+              </div>
+
+              {/* Today's Timetable & Schedule */}
+              <div className="butter-card" style={{ padding: '28px', marginBottom: '28px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <Clock size={20} color="#4f46e5" />
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                      Weekly Class Timetable &amp; Lecture Schedule
+                    </h3>
+                  </div>
+                  <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.74rem' }}>
+                    Room 302 &amp; Lab 4
+                  </span>
+                </div>
+
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Time Slot</th>
+                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Subject &amp; Code</th>
+                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Faculty</th>
+                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Venue</th>
+                        <th style={{ textAlign: 'center', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Days</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        { time: '10:00 AM - 11:30 AM', subject: 'Advanced Algorithms & DSA (MCA-301)', faculty: 'Prof. Aripra Biswas', venue: 'Room 302', days: 'Mon, Wed, Fri', current: true },
+                        { time: '11:45 AM - 01:15 PM', subject: 'Machine Learning & Neural Nets (MCA-302)', faculty: 'Dr. S. K. Roy', venue: 'Lab 4 (AI Lab)', days: 'Tue, Thu', current: false },
+                        { time: '02:00 PM - 03:30 PM', subject: 'Cloud Computing Architecture (MCA-303)', faculty: 'Prof. M. Chatterjee', venue: 'Room 302', days: 'Mon, Wed', current: false },
+                        { time: '03:45 PM - 05:15 PM', subject: 'Full-Stack Web Dev Lab (MCA-304)', faculty: 'Dr. P. Das', venue: 'Software Lab 2', days: 'Fri', current: false }
+                      ].map((slot, idx) => (
+                        <tr key={idx} style={{
+                          borderBottom: '1px solid var(--border-subtle)',
+                          background: slot.current ? 'var(--bg-accent-indigo)' : 'transparent'
+                        }}>
+                          <td style={{ padding: '12px 14px', fontWeight: '600', color: slot.current ? '#4f46e5' : 'var(--text-main)', whiteSpace: 'nowrap' }}>
+                            {slot.time}
+                          </td>
+                          <td style={{ padding: '12px 14px', fontWeight: '600', color: 'var(--text-main)' }}>
+                            {slot.subject}
+                            {slot.current && <span className="butter-badge butter-badge-indigo" style={{ marginLeft: '8px', fontSize: '0.68rem', padding: '1px 6px' }}>Current</span>}
+                          </td>
+                          <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>{slot.faculty}</td>
+                          <td style={{ padding: '12px 14px', color: '#0891b2', fontWeight: '500' }}>{slot.venue}</td>
+                          <td style={{ padding: '12px 14px', textAlign: 'center', color: 'var(--text-subtle)', fontSize: '0.8rem' }}>{slot.days}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Class Notice Board & Course Modules Grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', marginBottom: '28px' }}>
+                {/* Notice Board */}
+                <div className="butter-card" style={{ padding: '24px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
+                    <Activity size={20} color="#d97706" />
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                      Class Announcements &amp; Notices
+                    </h3>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {[
+                      { title: 'Minor Project Mid-Term Submission', desc: 'Upload report documents & GitHub repository links before Nov 28.', date: 'Posted Today', tag: 'Urgent', color: '#e11d48' },
+                      { title: 'IoT Hardware Lab Attendance Sync', desc: 'All RFID check-in discrepancies for Week 4 have been verified by mentor.', date: 'Yesterday', tag: 'Update', color: '#0891b2' },
+                      { title: 'Special Seminar: Computer Vision in Production', desc: 'Guest lecture on DeepFace & edge AI deployment this Friday at 3 PM.', date: '3 days ago', tag: 'Event', color: '#7c3aed' }
+                    ].map((n, i) => (
+                      <div key={i} style={{
+                        padding: '14px',
+                        borderRadius: '12px',
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                          <span className="butter-badge butter-badge-amber" style={{ fontSize: '0.68rem', padding: '2px 8px', color: n.color, borderColor: `${n.color}35`, background: `${n.color}15` }}>
+                            {n.tag}
+                          </span>
+                          <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>{n.date}</small>
+                        </div>
+                        <strong style={{ fontSize: '0.88rem', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>
+                          {n.title}
+                        </strong>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', margin: 0, lineHeight: 1.4 }}>
+                          {n.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Classmates / Peer Contacts */}
+                <div className="butter-card" style={{ padding: '24px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <Users size={20} color="#4f46e5" />
+                      <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                        Class Representatives &amp; Peers
+                      </h3>
+                    </div>
+                    <span style={{ fontSize: '0.78rem', color: '#4f46e5', fontWeight: '600' }}>Section A</span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {[
+                      { name: 'Saikat Bera (You)', roll: '18771025033', role: 'Student', status: 'Online' },
+                      { name: 'Aripra Biswas', roll: '18771025001', role: 'Class Representative', status: 'In Class' },
+                      { name: 'Rohan Sharma', roll: '18771025014', role: 'Tech Lead / Peer', status: 'Lab 4' },
+                      { name: 'Pooja Sen', roll: '18771025022', role: 'Cultural Lead / Peer', status: 'Online' }
+                    ].map((p, idx) => (
+                      <div key={idx} style={{
+                        padding: '10px 14px',
+                        borderRadius: '10px',
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between'
+                      }}>
+                        <div>
+                          <strong style={{ fontSize: '0.86rem', color: 'var(--text-main)', display: 'block' }}>{p.name}</strong>
+                          <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>{p.roll} • {p.role}</small>
+                        </div>
+                        <span className="butter-badge butter-badge-emerald" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                          {p.status}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>

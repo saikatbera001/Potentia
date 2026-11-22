@@ -9,7 +9,8 @@ import {
   Users,
   Award,
   LogOut,
-  UserCheck
+  UserCheck,
+  BookOpen
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
@@ -24,6 +25,7 @@ export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
 
   const studentLinks = [
     { key: 'dashboard', to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { key: 'myclass', to: '/student/dashboard#myclass', label: 'My Class', icon: BookOpen },
     { key: 'iot', to: '/student/dashboard#iot', label: 'IoT & Emotion Analytics', icon: Cpu },
     { key: 'profile', to: '/student/dashboard#profile', label: 'Profile & Results', icon: UserCheck },
     { key: 'performance', to: '/student/dashboard#performance', label: 'My Performance', icon: BarChart3 },
@@ -89,10 +91,16 @@ export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
           {links.map((item) => {
             const Icon = item.icon;
             const itemHash = item.to.includes('#') ? '#' + item.to.split('#')[1] : '';
+            const rawHash = decodeURIComponent(location.hash || '').toLowerCase();
+            const isHashMatch = itemHash && (
+              location.hash === itemHash ||
+              rawHash === itemHash.toLowerCase() ||
+              (item.key === 'myclass' && rawHash.includes('class'))
+            );
             const isActive = activeTab && item.key
               ? activeTab === item.key
               : (itemHash
-                  ? location.pathname === item.to.split('#')[0] && location.hash === itemHash
+                  ? location.pathname === item.to.split('#')[0] && isHashMatch
                   : location.pathname === item.to && (!location.hash || location.hash === '#dashboard'));
             return (
               <Link
