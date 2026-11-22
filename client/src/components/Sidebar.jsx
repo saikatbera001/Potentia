@@ -8,10 +8,11 @@ import {
   BarChart3,
   Users,
   Award,
-  LogOut
+  LogOut,
+  UserCheck
 } from 'lucide-react';
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
   const { user, isFaculty, logoutUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -22,19 +23,19 @@ export default function Sidebar({ isOpen, onClose }) {
   };
 
   const studentLinks = [
-    { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/student/dashboard#iot', label: 'IoT & Emotion Analytics', icon: Cpu },
-    { to: '/student/dashboard#profile', label: 'Profile & Results', icon: Users },
-    { to: '/student/dashboard#performance', label: 'My Performance', icon: BarChart3 },
-    { to: '/student/dashboard#achievements', label: 'Achievements', icon: Award },
+    { key: 'dashboard', to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { key: 'iot', to: '/student/dashboard#iot', label: 'IoT & Emotion Analytics', icon: Cpu },
+    { key: 'profile', to: '/student/dashboard#profile', label: 'Profile & Results', icon: UserCheck },
+    { key: 'performance', to: '/student/dashboard#performance', label: 'My Performance', icon: BarChart3 },
+    { key: 'achievements', to: '/student/dashboard#achievements', label: 'Achievements', icon: Award },
   ];
 
   const facultyLinks = [
-    { to: '/faculty/dashboard', label: 'Overview & Analytics', icon: LayoutDashboard },
-    { to: '/faculty/evaluation', label: 'Student Evaluation', icon: ClipboardCheck },
-    { to: '/faculty/dashboard#students', label: 'Enrolled Students', icon: Users },
-    { to: '/faculty/dashboard#iot', label: 'IoT Activity Stream', icon: Cpu },
-    { to: '/faculty/dashboard#reports', label: 'Potentiality Reports', icon: BarChart3 },
+    { key: 'overview', to: '/faculty/dashboard', label: 'Overview & Analytics', icon: LayoutDashboard },
+    { key: 'evaluation', to: '/faculty/evaluation', label: 'Student Evaluation', icon: ClipboardCheck },
+    { key: 'students', to: '/faculty/dashboard#students', label: 'Enrolled Students', icon: Users },
+    { key: 'iot', to: '/faculty/dashboard#iot', label: 'IoT Activity Stream', icon: Cpu },
+    { key: 'reports', to: '/faculty/dashboard#reports', label: 'Potentiality Reports', icon: BarChart3 },
   ];
 
   const links = isFaculty ? facultyLinks : studentLinks;
@@ -88,14 +89,21 @@ export default function Sidebar({ isOpen, onClose }) {
           {links.map((item) => {
             const Icon = item.icon;
             const itemHash = item.to.includes('#') ? '#' + item.to.split('#')[1] : '';
-            const isActive = itemHash
-              ? location.pathname === item.to.split('#')[0] && location.hash === itemHash
-              : location.pathname === item.to && (!location.hash || location.hash === '#dashboard');
+            const isActive = activeTab && item.key
+              ? activeTab === item.key
+              : (itemHash
+                  ? location.pathname === item.to.split('#')[0] && location.hash === itemHash
+                  : location.pathname === item.to && (!location.hash || location.hash === '#dashboard'));
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                onClick={onClose}
+                onClick={() => {
+                  if (onSelectTab && item.key) {
+                    onSelectTab(item.key);
+                  }
+                  onClose();
+                }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',

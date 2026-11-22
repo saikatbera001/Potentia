@@ -25,7 +25,10 @@ import {
   Activity,
   Eye,
   Radio,
-  Smile
+  Smile,
+  BarChart3,
+  TrendingUp,
+  Trophy
 } from 'lucide-react';
 
 export default function StudentDashboard() {
@@ -34,19 +37,27 @@ export default function StudentDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== 'undefined') {
-      if (window.location.hash === '#profile') return 'profile';
-      if (window.location.hash === '#iot') return 'iot';
+      const h = window.location.hash;
+      if (h === '#profile') return 'profile';
+      if (h === '#iot') return 'iot';
+      if (h === '#performance') return 'performance';
+      if (h === '#achievements') return 'achievements';
     }
     return 'dashboard';
   });
 
   useEffect(() => {
     const syncHash = () => {
-      if (window.location.hash === '#profile') {
+      const h = window.location.hash;
+      if (h === '#profile') {
         setActiveTab('profile');
-      } else if (window.location.hash === '#iot') {
+      } else if (h === '#iot') {
         setActiveTab('iot');
-      } else if (['#performance', '#achievements', '#dashboard', ''].includes(window.location.hash)) {
+      } else if (h === '#performance') {
+        setActiveTab('performance');
+      } else if (h === '#achievements') {
+        setActiveTab('achievements');
+      } else if (['#dashboard', '', '#'].includes(h)) {
         setActiveTab('dashboard');
       }
     };
@@ -117,7 +128,17 @@ export default function StudentDashboard() {
         <div className="ambient-orb-2"></div>
       </div>
 
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={(tabKey) => {
+          setActiveTab(tabKey);
+          if (typeof window !== 'undefined') {
+            window.location.hash = tabKey === 'dashboard' ? '' : `#${tabKey}`;
+          }
+        }}
+      />
 
       <div className="app-main" style={{ backgroundColor: 'var(--bg-surface)' }}>
         
@@ -181,7 +202,9 @@ export default function StudentDashboard() {
           {[
             { key: 'dashboard', label: 'Dashboard', icon: GraduationCap },
             { key: 'iot', label: 'IoT & Emotion Analytics', icon: Cpu },
-            { key: 'profile', label: 'Profile & Results', icon: User }
+            { key: 'profile', label: 'Profile & Results', icon: UserCheck },
+            { key: 'performance', label: 'My Performance', icon: BarChart3 },
+            { key: 'achievements', label: 'Achievements', icon: Award }
           ].map(tab => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -689,6 +712,154 @@ export default function StudentDashboard() {
                     </div>
                   ))}
                 </div>
+              </div>
+            </>
+          )}
+
+          {/* ===================== PERFORMANCE TAB ===================== */}
+          {activeTab === 'performance' && (
+            <>
+              <div style={{ marginBottom: '28px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4f46e5', fontSize: '0.82rem', fontWeight: '700', marginBottom: '8px' }}>
+                  <TrendingUp size={15} />
+                  <span>Academic Trajectory &amp; Potentiality Index</span>
+                </div>
+                <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
+                  My Performance
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
+                  Detailed continuous internal assessments, SGPA progression, and tri-metric potentiality breakdown.
+                </p>
+              </div>
+
+              {/* Performance KPI Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#eef2ff', border: '1px solid #c7d2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4f46e5' }}>
+                      <GraduationCap size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-indigo">Cumulative</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Overall CGPA</span>
+                  <div style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--text-main)', margin: '4px 0 8px' }}>8.8 / 10.0</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '88%' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>First Class with Distinction track</small>
+                </div>
+
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfeff', border: '1px solid #a5f3fc', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0891b2' }}>
+                      <BarChart3 size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-cyan">Semester 3</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Latest SGPA</span>
+                  <div style={{ fontSize: '2rem', fontWeight: '800', color: '#0891b2', margin: '4px 0 8px' }}>9.1 SGPA</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '91%', background: '#0891b2' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>+0.3 growth compared to Semester 2</small>
+                </div>
+
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfdf5', border: '1px solid #a7f3d0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
+                      <Sparkles size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-emerald">Top 10%</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Calculated Potentiality</span>
+                  <div style={{ fontSize: '2rem', fontWeight: '800', color: '#10b981', margin: '4px 0 8px' }}>{potentialityScore}%</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: `${potentialityScore}%`, background: '#10b981' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Composite Academic + IoT + Faculty index</small>
+                </div>
+              </div>
+
+              {/* Assessment Breakdown */}
+              <div className="butter-card" style={{ padding: '28px', marginBottom: '24px' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 18px' }}>
+                  Semester 3 Continuous Internal Assessment Breakdown
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  {[
+                    { subject: 'Advanced Algorithms & DSA (MCA-301)', test1: 24, test2: 23, assignment: 25, viva: 20, total: 92, grade: 'A+' },
+                    { subject: 'Machine Learning & Neural Nets (MCA-302)', test1: 22, test2: 21, assignment: 24, viva: 20, total: 87, grade: 'A' },
+                    { subject: 'Cloud Computing Architecture (MCA-303)', test1: 21, test2: 22, assignment: 23, viva: 19, total: 85, grade: 'A' },
+                    { subject: 'Full-Stack Web Development (MCA-304)', test1: 25, test2: 25, assignment: 25, viva: 20, total: 95, grade: 'O' }
+                  ].map((row, idx) => (
+                    <div key={idx} style={{
+                      padding: '16px',
+                      borderRadius: '12px',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '12px'
+                    }}>
+                      <div>
+                        <strong style={{ color: 'var(--text-main)', fontSize: '0.92rem', display: 'block' }}>{row.subject}</strong>
+                        <small style={{ color: 'var(--text-subtle)', fontSize: '0.78rem' }}>
+                          Test 1: {row.test1}/25 • Test 2: {row.test2}/25 • Assignment: {row.assignment}/25 • Viva: {row.viva}/25
+                        </small>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <strong style={{ color: '#0891b2', fontSize: '1.1rem' }}>{row.total}/100</strong>
+                        <span className="butter-badge butter-badge-emerald" style={{ padding: '3px 10px', fontSize: '0.74rem' }}>Grade {row.grade}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ===================== ACHIEVEMENTS TAB ===================== */}
+          {activeTab === 'achievements' && (
+            <>
+              <div style={{ marginBottom: '28px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#d97706', fontSize: '0.82rem', fontWeight: '700', marginBottom: '8px' }}>
+                  <Trophy size={15} />
+                  <span>Verified Credentials &amp; Recognitions</span>
+                </div>
+                <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
+                  Achievements &amp; Honors
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
+                  Academic merits, competitive programming accolades, and IoT hardware verified credentials.
+                </p>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '22px' }}>
+                {[
+                  { title: 'Top 10% Potentiality Index Award', issuer: 'MCA Academic Council', date: 'October 2026', badge: 'High Honor', color: '#4f46e5', desc: 'Conferred for maintaining exceptional academic performance combined with continuous IoT lab attention.' },
+                  { title: 'DeepFace AI Vision 100% Attentiveness', issuer: 'Computer Vision Lab', date: 'September 2026', badge: 'AI Verified', color: '#0891b2', desc: 'Achieved verified 96%+ attention and zero engagement lapses across all automated classroom vision sessions.' },
+                  { title: 'IoT Systems & Hardware Bench Champion', issuer: 'IoT Sensor Network Block', date: 'August 2026', badge: 'Sensor Champ', color: '#10b981', desc: 'Recognized for perfect 30-day RFID card door check-in and automated bench occupancy telemetry.' },
+                  { title: 'Full-Stack Software Architecture Merit', issuer: 'Potentia Engineering Review', date: 'July 2026', badge: 'Excellence', color: '#7c3aed', desc: 'Recognized for building full-stack responsive web UI and high-throughput microservice interfaces.' }
+                ].map((item, idx) => (
+                  <div key={idx} className="butter-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+                        <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: `${item.color}15`, border: `1px solid ${item.color}35`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: item.color }}>
+                          <Award size={22} />
+                        </div>
+                        <span className="butter-badge butter-badge-indigo" style={{ background: `${item.color}15`, borderColor: `${item.color}35`, color: item.color }}>
+                          {item.badge}
+                        </span>
+                      </div>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 6px' }}>
+                        {item.title}
+                      </h3>
+                      <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', lineHeight: 1.5, margin: '0 0 16px' }}>
+                        {item.desc}
+                      </p>
+                    </div>
+                    <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-subtle)' }}>
+                      <span>{item.issuer}</span>
+                      <span>{item.date}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </>
           )}
