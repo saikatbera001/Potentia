@@ -21,23 +21,36 @@ import {
   MapPin,
   Shield,
   BookOpen,
-  MessageSquare
+  MessageSquare,
+  Activity,
+  Eye,
+  Radio,
+  Smile
 } from 'lucide-react';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState(() => (typeof window !== 'undefined' && window.location.hash === '#profile' ? 'profile' : 'dashboard'));
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined') {
+      if (window.location.hash === '#profile') return 'profile';
+      if (window.location.hash === '#iot') return 'iot';
+    }
+    return 'dashboard';
+  });
 
   useEffect(() => {
     const syncHash = () => {
       if (window.location.hash === '#profile') {
         setActiveTab('profile');
-      } else if (['#performance', '#iot', '#achievements', '#dashboard', ''].includes(window.location.hash)) {
+      } else if (window.location.hash === '#iot') {
+        setActiveTab('iot');
+      } else if (['#performance', '#achievements', '#dashboard', ''].includes(window.location.hash)) {
         setActiveTab('dashboard');
       }
     };
+    syncHash();
     window.addEventListener('hashchange', syncHash);
     return () => window.removeEventListener('hashchange', syncHash);
   }, []);
@@ -162,10 +175,12 @@ export default function StudentDashboard() {
           borderBottom: '1px solid var(--border-subtle)',
           background: isDark ? 'rgba(8, 13, 26, 0.6)' : 'rgba(255, 255, 255, 0.8)',
           display: 'flex',
-          gap: '0'
+          gap: '0',
+          overflowX: 'auto'
         }}>
           {[
             { key: 'dashboard', label: 'Dashboard', icon: GraduationCap },
+            { key: 'iot', label: 'IoT & Emotion Analytics', icon: Cpu },
             { key: 'profile', label: 'Profile & Results', icon: User }
           ].map(tab => {
             const Icon = tab.icon;
@@ -173,7 +188,12 @@ export default function StudentDashboard() {
             return (
               <button
                 key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
+                onClick={() => {
+                  setActiveTab(tab.key);
+                  if (typeof window !== 'undefined') {
+                    window.location.hash = tab.key === 'dashboard' ? '' : `#${tab.key}`;
+                  }
+                }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -186,6 +206,7 @@ export default function StudentDashboard() {
                   border: 'none',
                   borderBottom: isActive ? '2px solid #4f46e5' : '2px solid transparent',
                   cursor: 'pointer',
+                  whiteSpace: 'nowrap',
                   transition: 'all 0.2s ease'
                 }}
               >
@@ -289,9 +310,6 @@ export default function StudentDashboard() {
                 </div>
               </div>
 
-              {/* AI Vision */}
-              <div style={{ marginBottom: '32px' }}><FaceAnalysisWidget /></div>
-
               {/* Academic Records & Feedback */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
                 <div className="butter-card" style={{ padding: '24px' }}>
@@ -344,6 +362,117 @@ export default function StudentDashboard() {
                     <CheckCircle2 size={18} color="#10b981" />
                     <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>Next Evaluation Cycle: <strong>Nov 15, 2026</strong></span>
                   </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ===================== IOT & EMOTION ANALYTICS TAB ===================== */}
+          {activeTab === 'iot' && (
+            <>
+              {/* Header */}
+              <div style={{ marginBottom: '28px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#0891b2', fontSize: '0.82rem', fontWeight: '700', marginBottom: '8px' }}>
+                  <Cpu size={15} />
+                  <span>Real-Time Biometric &amp; IoT Sensor Telemetry</span>
+                </div>
+                <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
+                  IoT &amp; Emotion Analytics
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
+                  Real-time facial expression engagement check, classroom RFID presence logs, and ambient sensor telemetry.
+                </p>
+              </div>
+
+              {/* IoT Top KPI Summary Grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfeff', border: '1px solid #a5f3fc', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0891b2' }}>
+                      <Eye size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-cyan">Live Sync</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Attention Level</span>
+                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#0891b2', margin: '4px 0 8px' }}>84.2%</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '84.2%', background: '#0891b2' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>High focused engagement detected</small>
+                </div>
+
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#eef2ff', border: '1px solid #c7d2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4f46e5' }}>
+                      <Radio size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-indigo">Sensor Active</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>IoT Presence &amp; RFID</span>
+                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#4f46e5', margin: '4px 0 8px' }}>96.0%</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '96%', background: '#4f46e5' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Lab 302 entrance verified at 09:12 AM</small>
+                </div>
+
+                <div className="butter-card" style={{ padding: '22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfdf5', border: '1px solid #a7f3d0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
+                      <Smile size={20} />
+                    </div>
+                    <span className="butter-badge butter-badge-emerald">Optimal</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Dominant Emotion</span>
+                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#10b981', margin: '4px 0 8px' }}>Neutral / Confident</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '91%', background: '#10b981' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Zero stress spikes during lecture</small>
+                </div>
+              </div>
+
+              {/* Embedded AI Vision Feature */}
+              <div style={{ marginBottom: '32px' }}>
+                <FaceAnalysisWidget />
+              </div>
+
+              {/* IoT Live Sensor Feed Logs */}
+              <div className="butter-card" style={{ padding: '24px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <Activity size={18} color="#0891b2" />
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                      IoT Hardware Stream Telemetry
+                    </h3>
+                  </div>
+                  <span className="butter-badge butter-badge-cyan" style={{ fontSize: '0.72rem' }}>
+                    Port 5001 &amp; MQTT Active
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {[
+                    { node: 'NodeMCU-ESP32 #04', location: 'MCA Lab 302 - Seat B12', metric: 'Seat Occupancy Sensor: ACTIVE', time: 'Just now', status: 'Online' },
+                    { node: 'RFID Reader Door Gateway', location: 'Main Computing Block Entrance', metric: `Card ${studentId} Checked In`, time: '09:12 AM', status: 'Verified' },
+                    { node: 'Ambient Sensor Array', location: 'Classroom C4', metric: 'Lux: 480lx • Temp: 22.4°C • CO2: 410ppm', time: '10 mins ago', status: 'Normal' },
+                    { node: 'DeepFace Microservice', location: 'Python Core Vision (Port 5001)', metric: 'Expression Engagement: 88.4%', time: '14 mins ago', status: 'Synced' },
+                  ].map((log, i) => (
+                    <div key={i} style={{
+                      padding: '12px 16px',
+                      borderRadius: '12px',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '10px'
+                    }}>
+                      <div>
+                        <strong style={{ color: 'var(--text-main)', fontSize: '0.88rem', display: 'block' }}>{log.node}</strong>
+                        <small style={{ color: 'var(--text-subtle)', fontSize: '0.76rem' }}>{log.location} • {log.metric}</small>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <span className="butter-badge butter-badge-emerald" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>{log.status}</span>
+                        <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem', display: 'block', marginTop: '2px' }}>{log.time}</small>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </>

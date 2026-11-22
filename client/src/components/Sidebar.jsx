@@ -23,9 +23,9 @@ export default function Sidebar({ isOpen, onClose }) {
 
   const studentLinks = [
     { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/student/dashboard#iot', label: 'IoT & Emotion Analytics', icon: Cpu },
     { to: '/student/dashboard#profile', label: 'Profile & Results', icon: Users },
     { to: '/student/dashboard#performance', label: 'My Performance', icon: BarChart3 },
-    { to: '/student/dashboard#iot', label: 'IoT & Emotion Analytics', icon: Cpu },
     { to: '/student/dashboard#achievements', label: 'Achievements', icon: Award },
   ];
 
@@ -87,7 +87,10 @@ export default function Sidebar({ isOpen, onClose }) {
 
           {links.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.to || (item.to.includes('#') && location.hash === item.to.split('#')[1]);
+            const itemHash = item.to.includes('#') ? '#' + item.to.split('#')[1] : '';
+            const isActive = itemHash
+              ? location.pathname === item.to.split('#')[0] && location.hash === itemHash
+              : location.pathname === item.to && (!location.hash || location.hash === '#dashboard');
             return (
               <Link
                 key={item.to}
