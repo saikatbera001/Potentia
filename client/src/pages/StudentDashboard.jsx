@@ -81,30 +81,35 @@ export default function StudentDashboard() {
     return () => window.removeEventListener('hashchange', syncHash);
   }, []);
 
-  const studentName = user?.name || 'Saikat Bera';
-  const studentId = user?.studentId || '34554565';
+  const rawName = user?.name || '';
+  const isPersonal = /saikat|bera/i.test(rawName);
+
+  const studentName = (!rawName || isPersonal) ? 'Aarav Sharma' : rawName;
+  const rawStudentId = user?.studentId || '';
+  const studentId = (!rawStudentId || rawStudentId === '34554565' || isPersonal) ? 'STU-2024-042' : rawStudentId;
   const dept = user?.department || 'MCA';
   const session = user?.session || '2024-2026';
-  const studentEmail = user?.email || 'saikatbera208@gmail.com';
+  const rawEmail = user?.email || '';
+  const studentEmail = (!rawEmail || /saikat/i.test(rawEmail)) ? 'aarav.sharma@potentia.edu' : rawEmail;
 
-  // Extended profile data (demo — would come from backend in production)
+  // Extended profile data (demo)
   const profile = {
     fullName: studentName.toUpperCase(),
-    rollNumber: '18771025033',
-    studentIdNum: '2518726037',
+    rollNumber: 'MCA-2024-033',
+    studentIdNum: '2518720042',
     stream: dept,
     gender: 'Male',
-    dateOfBirth: '27 Nov 2001',
+    dateOfBirth: '15 Aug 2002',
     bloodGroup: 'O+',
-    mobile: '6297876530',
+    mobile: '+91 98765 43210',
     email: studentEmail,
-    address: 'Kolkata, West Bengal',
-    profilePhoto: user?.profilePhoto || null
+    address: 'Salt Lake Sector V, Kolkata, West Bengal',
+    profilePhoto: (user?.profilePhoto && !/saikat/i.test(user.profilePhoto)) ? user.profilePhoto : null
   };
 
   const guardian = {
-    father: { name: 'SANKAR BERA', mobile: '7602512769', email: 'saikatbera208@gmail.com' },
-    mother: { name: 'SHILA BERA', mobile: '--', email: '--' }
+    father: { name: 'RAJESH SHARMA', mobile: '+91 98765 00011', email: 'parent.guardian@potentia.edu' },
+    mother: { name: 'SUNITA SHARMA', mobile: '+91 98765 00012', email: 'mother.guardian@potentia.edu' }
   };
 
   const semesterResults = [

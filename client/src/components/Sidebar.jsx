@@ -42,8 +42,13 @@ export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
 
   const links = isFaculty ? facultyLinks : studentLinks;
 
-  const displayName = user?.name || (isFaculty ? 'Prof. Aripra Biswas' : 'Aripra Biswas');
-  const displayId = isFaculty ? (user?.facultyId || 'FAC-201') : (user?.studentId || 'ST-1001');
+  const rawName = user?.name || '';
+  const isPersonalName = /saikat|bera/i.test(rawName);
+  const displayName = (!rawName || isPersonalName)
+    ? (isFaculty ? 'Prof. Aripra Biswas' : 'Aarav Sharma')
+    : rawName;
+  const rawId = isFaculty ? (user?.facultyId || 'FAC-201') : (user?.studentId || 'STU-2024-042');
+  const displayId = (rawId === '34554565' || isPersonalName) ? 'STU-2024-042' : rawId;
   const dept = user?.department || 'MCA';
   const initials = displayName.replace('Prof. ', '').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 
