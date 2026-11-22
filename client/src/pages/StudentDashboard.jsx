@@ -539,18 +539,22 @@ export default function StudentDashboard() {
           {activeTab === 'myclass' && (
             <>
               {selectedSubjectId ? (
-                /* --- SUBJECT DETAIL PORTAL (Artificial Intelligence & Courses) --- */
-                <div>
-                  {/* Subject Header Card */}
-                  <div
-                    className="butter-card"
-                    style={{
-                      padding: '20px 24px',
-                      marginBottom: '20px',
-                      borderRadius: '16px',
-                      border: '1px solid var(--border-subtle)'
-                    }}
-                  >
+                /* --- SUBJECT DETAIL PORTAL (Full Border Unified Layout) --- */
+                <div
+                  className="butter-card"
+                  style={{
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: '20px',
+                    padding: '24px 28px',
+                    background: 'var(--bg-card)',
+                    boxShadow: 'var(--card-shadow)',
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    marginBottom: '28px'
+                  }}
+                >
+                  {/* Top Subject Header Area */}
+                  <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
                       <button
                         onClick={() => setSelectedSubjectId(null)}
@@ -580,7 +584,7 @@ export default function StudentDashboard() {
                             color: 'var(--text-main)',
                             border: '1px solid var(--border-subtle)',
                             borderRadius: '8px',
-                            padding: '4px 10px',
+                            padding: '5px 12px',
                             fontSize: '0.82rem',
                             cursor: 'pointer'
                           }}
@@ -595,7 +599,7 @@ export default function StudentDashboard() {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
-                      <h2 style={{ fontSize: '1.65rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                      <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
                         {curSubject.name}
                       </h2>
                       <span
@@ -621,15 +625,22 @@ export default function StudentDashboard() {
                     </p>
                   </div>
 
-                  {/* Two-Column Layout: Left Sub-Nav + Right Subject Content */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr)) minmax(0, 3.2fr)', gap: '20px', alignItems: 'start' }}>
+                  {/* Clean Horizontal Border Divider */}
+                  <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '20px 0 24px' }} />
+
+                  {/* Two-Column Subject Layout */}
+                  <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', flexWrap: 'wrap', width: '100%' }}>
                     
                     {/* Left Sub-Sidebar Menu */}
                     <div
-                      className="butter-card"
                       style={{
+                        width: '220px',
+                        minWidth: '200px',
+                        flexShrink: 0,
                         padding: '16px',
                         borderRadius: '16px',
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '16px'
@@ -785,205 +796,207 @@ export default function StudentDashboard() {
                     </div>
 
                     {/* Right Subject Portal Details */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    <div style={{ flex: '1 1 640px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
                       {subjectSubTab === 'overview' ? (
                         <>
-                          {/* Top Metrics Card: Circular Attendance Ring + 2-Column Progress Gauges */}
+                          {/* Top Metrics Card: Circular Attendance Gauge + Full-Width 2-Column Progress Gauges */}
                           <div
-                            className="butter-card"
                             style={{
                               padding: '24px',
-                              borderRadius: '16px'
+                              borderRadius: '16px',
+                              background: 'var(--bg-surface)',
+                              border: '1px solid var(--border-subtle)',
+                              display: 'flex',
+                              gap: '24px',
+                              alignItems: 'center',
+                              flexWrap: 'wrap'
                             }}
                           >
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '28px', alignItems: 'center' }}>
+                            {/* Left Circular Attendance Gauge */}
+                            <div style={{ width: '170px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                              <div style={{ position: 'relative', width: '120px', height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <svg width="120" height="120" viewBox="0 0 120 120">
+                                  <circle
+                                    cx="60"
+                                    cy="60"
+                                    r="46"
+                                    fill="none"
+                                    stroke="var(--border-subtle)"
+                                    strokeWidth="8"
+                                  />
+                                  <circle
+                                    cx="60"
+                                    cy="60"
+                                    r="46"
+                                    fill="none"
+                                    stroke={curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981'}
+                                    strokeWidth="8"
+                                    strokeDasharray={2 * Math.PI * 46}
+                                    strokeDashoffset={2 * Math.PI * 46 * (1 - curSubject.attendancePercent / 100)}
+                                    strokeLinecap="round"
+                                    transform="rotate(-90 60 60)"
+                                    style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+                                  />
+                                </svg>
+                                <div
+                                  style={{
+                                    position: 'absolute',
+                                    fontWeight: '800',
+                                    fontSize: '1.45rem',
+                                    color: curSubject.attendancePercent < 75 ? '#f43f5e' : 'var(--text-main)'
+                                  }}
+                                >
+                                  {curSubject.attendancePercent}%
+                                </div>
+                              </div>
+
+                              <strong style={{ fontSize: '0.98rem', color: 'var(--text-main)', marginTop: '12px' }}>
+                                My attendance
+                              </strong>
+                              <p style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', margin: '4px 0 0', lineHeight: 1.4 }}>
+                                {curSubject.attendancePeriods}.{' '}
+                                <span style={{ color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontWeight: '500' }}>
+                                  {curSubject.targetPeriodsMsg}
+                                </span>
+                              </p>
+                            </div>
+
+                            {/* Right 2-Column Metrics (Syllabus & Scores) */}
+                            <div style={{ flex: '1 1 380px', minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '20px 28px' }}>
                               
-                              {/* Left Circular Attendance Gauge */}
-                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '10px 16px' }}>
-                                <div style={{ position: 'relative', width: '120px', height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                  <svg width="120" height="120" viewBox="0 0 120 120">
-                                    <circle
-                                      cx="60"
-                                      cy="60"
-                                      r="46"
-                                      fill="none"
-                                      stroke="var(--border-subtle)"
-                                      strokeWidth="8"
-                                    />
-                                    <circle
-                                      cx="60"
-                                      cy="60"
-                                      r="46"
-                                      fill="none"
-                                      stroke={curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981'}
-                                      strokeWidth="8"
-                                      strokeDasharray={2 * Math.PI * 46}
-                                      strokeDashoffset={2 * Math.PI * 46 * (1 - curSubject.attendancePercent / 100)}
-                                      strokeLinecap="round"
-                                      transform="rotate(-90 60 60)"
-                                      style={{ transition: 'stroke-dashoffset 0.6s ease' }}
-                                    />
-                                  </svg>
-                                  <div
-                                    style={{
-                                      position: 'absolute',
-                                      fontWeight: '800',
-                                      fontSize: '1.45rem',
-                                      color: curSubject.attendancePercent < 75 ? '#f43f5e' : 'var(--text-main)'
-                                    }}
-                                  >
-                                    {curSubject.attendancePercent}%
+                              {/* Column 1: Attendance, Assignment, Notes */}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                                {/* Metric: Attendance */}
+                                <div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                    <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Attendance</span>
+                                    <span style={{ color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontWeight: '700' }}>
+                                      {curSubject.attendancePercent}%
+                                    </span>
                                   </div>
+                                  <div style={{ position: 'relative', height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                    <div
+                                      style={{
+                                        width: `${curSubject.attendancePercent}%`,
+                                        height: '100%',
+                                        background: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981',
+                                        borderRadius: '4px'
+                                      }}
+                                    />
+                                    {/* Target 75% tick marker */}
+                                    <div
+                                      style={{
+                                        position: 'absolute',
+                                        left: '75%',
+                                        top: '-4px',
+                                        bottom: '-4px',
+                                        width: '2px',
+                                        background: 'var(--text-muted)'
+                                      }}
+                                      title="Target 75%"
+                                    />
+                                  </div>
+                                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                    {curSubject.attendancePeriods} · target 75%
+                                  </small>
                                 </div>
 
-                                <strong style={{ fontSize: '0.98rem', color: 'var(--text-main)', marginTop: '12px' }}>
-                                  My attendance
-                                </strong>
-                                <p style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', margin: '4px 0 0', lineHeight: 1.4 }}>
-                                  {curSubject.attendancePeriods}.{' '}
-                                  <span style={{ color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontWeight: '500' }}>
-                                    {curSubject.targetPeriodsMsg}
-                                  </span>
-                                </p>
+                                {/* Metric: Assignment score */}
+                                <div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '4px' }}>
+                                    <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Assignment score</span>
+                                    <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.assignmentScore}</span>
+                                  </div>
+                                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                    {curSubject.assignmentSub}
+                                  </small>
+                                </div>
+
+                                {/* Metric: Notes downloaded */}
+                                <div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '4px' }}>
+                                    <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Notes downloaded</span>
+                                    <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.notesDownloaded}</span>
+                                  </div>
+                                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                    {curSubject.notesSub}
+                                  </small>
+                                </div>
                               </div>
 
-                              {/* Right 2-Column Metrics */}
-                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '20px 28px' }}>
-                                
-                                {/* Column 1 */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                                  {/* Metric: Attendance */}
-                                  <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
-                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Attendance</span>
-                                      <span style={{ color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontWeight: '700' }}>
-                                        {curSubject.attendancePercent}%
-                                      </span>
-                                    </div>
-                                    <div style={{ position: 'relative', height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
-                                      <div
-                                        style={{
-                                          width: `${curSubject.attendancePercent}%`,
-                                          height: '100%',
-                                          background: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981',
-                                          borderRadius: '4px'
-                                        }}
-                                      />
-                                      {/* Target 75% tick marker */}
-                                      <div
-                                        style={{
-                                          position: 'absolute',
-                                          left: '75%',
-                                          top: '-4px',
-                                          bottom: '-4px',
-                                          width: '2px',
-                                          background: 'var(--text-muted)'
-                                        }}
-                                        title="Target 75%"
-                                      />
-                                    </div>
-                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
-                                      {curSubject.attendancePeriods} · target 75%
-                                    </small>
+                              {/* Column 2: Syllabus delivered, Quiz score, Question bank */}
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                                {/* Metric: Syllabus delivered */}
+                                <div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                    <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Syllabus delivered</span>
+                                    <span style={{ color: '#3b82f6', fontWeight: '700' }}>{curSubject.syllabusPercent}%</span>
                                   </div>
-
-                                  {/* Metric: Assignment score */}
-                                  <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '4px' }}>
-                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Assignment score</span>
-                                      <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.assignmentScore}</span>
-                                    </div>
-                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
-                                      {curSubject.assignmentSub}
-                                    </small>
+                                  <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                    <div
+                                      style={{
+                                        width: `${curSubject.syllabusPercent}%`,
+                                        height: '100%',
+                                        background: '#3b82f6',
+                                        borderRadius: '4px'
+                                      }}
+                                    />
                                   </div>
-
-                                  {/* Metric: Notes downloaded */}
-                                  <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '4px' }}>
-                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Notes downloaded</span>
-                                      <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.notesDownloaded}</span>
-                                    </div>
-                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
-                                      {curSubject.notesSub}
-                                    </small>
-                                  </div>
+                                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                    {curSubject.syllabusTopics}
+                                  </small>
                                 </div>
 
-                                {/* Column 2 */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                                  {/* Metric: Syllabus delivered */}
-                                  <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
-                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Syllabus delivered</span>
-                                      <span style={{ color: '#3b82f6', fontWeight: '700' }}>{curSubject.syllabusPercent}%</span>
-                                    </div>
-                                    <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
-                                      <div
-                                        style={{
-                                          width: `${curSubject.syllabusPercent}%`,
-                                          height: '100%',
-                                          background: '#3b82f6',
-                                          borderRadius: '4px'
-                                        }}
-                                      />
-                                    </div>
-                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
-                                      {curSubject.syllabusTopics}
-                                    </small>
+                                {/* Metric: Quiz score */}
+                                <div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                    <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Quiz score</span>
+                                    <span style={{ color: '#3b82f6', fontWeight: '700' }}>{curSubject.quizScore}</span>
                                   </div>
-
-                                  {/* Metric: Quiz score */}
-                                  <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
-                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Quiz score</span>
-                                      <span style={{ color: '#3b82f6', fontWeight: '700' }}>{curSubject.quizScore}</span>
-                                    </div>
-                                    <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
-                                      <div
-                                        style={{
-                                          width: '93%',
-                                          height: '100%',
-                                          background: '#3b82f6',
-                                          borderRadius: '4px'
-                                        }}
-                                      />
-                                    </div>
-                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
-                                      {curSubject.quizSub}
-                                    </small>
+                                  <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                    <div
+                                      style={{
+                                        width: '93%',
+                                        height: '100%',
+                                        background: '#3b82f6',
+                                        borderRadius: '4px'
+                                      }}
+                                    />
                                   </div>
-
-                                  {/* Metric: Question bank downloaded */}
-                                  <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
-                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Question bank downloaded</span>
-                                      <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.questionBankPercent}%</span>
-                                    </div>
-                                    <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
-                                      <div
-                                        style={{
-                                          width: `${curSubject.questionBankPercent}%`,
-                                          height: '100%',
-                                          background: '#3b82f6',
-                                          borderRadius: '4px'
-                                        }}
-                                      />
-                                    </div>
-                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
-                                      {curSubject.questionBankSub}
-                                    </small>
-                                  </div>
+                                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                    {curSubject.quizSub}
+                                  </small>
                                 </div>
 
+                                {/* Metric: Question bank downloaded */}
+                                <div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                    <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Question bank downloaded</span>
+                                    <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.questionBankPercent}%</span>
+                                  </div>
+                                  <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                    <div
+                                      style={{
+                                        width: `${curSubject.questionBankPercent}%`,
+                                        height: '100%',
+                                        background: '#3b82f6',
+                                        borderRadius: '4px'
+                                      }}
+                                    />
+                                  </div>
+                                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                    {curSubject.questionBankSub}
+                                  </small>
+                                </div>
                               </div>
+
                             </div>
                           </div>
 
                           {/* 4 KPI Cards Grid */}
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '16px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '16px' }}>
                             {/* Card 1: Classes Held */}
-                            <div className="butter-card" style={{ padding: '18px 20px', borderRadius: '14px' }}>
+                            <div style={{ padding: '18px 20px', borderRadius: '14px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
                               <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                                 CLASSES HELD
                               </span>
@@ -997,7 +1010,6 @@ export default function StudentDashboard() {
 
                             {/* Card 2: My Attendance (Highlighted with coral outline) */}
                             <div
-                              className="butter-card"
                               style={{
                                 padding: '18px 20px',
                                 borderRadius: '14px',
@@ -1017,7 +1029,7 @@ export default function StudentDashboard() {
                             </div>
 
                             {/* Card 3: Assignments Due */}
-                            <div className="butter-card" style={{ padding: '18px 20px', borderRadius: '14px' }}>
+                            <div style={{ padding: '18px 20px', borderRadius: '14px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
                               <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                                 ASSIGNMENTS DUE
                               </span>
@@ -1030,7 +1042,7 @@ export default function StudentDashboard() {
                             </div>
 
                             {/* Card 4: Quizzes */}
-                            <div className="butter-card" style={{ padding: '18px 20px', borderRadius: '14px' }}>
+                            <div style={{ padding: '18px 20px', borderRadius: '14px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
                               <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                                 QUIZZES
                               </span>
@@ -1044,7 +1056,7 @@ export default function StudentDashboard() {
                           </div>
 
                           {/* WHAT'S NEXT Section */}
-                          <div className="butter-card" style={{ padding: '22px 24px', borderRadius: '16px' }}>
+                          <div style={{ padding: '22px 24px', borderRadius: '16px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
                             <div style={{ marginBottom: '14px' }}>
                               <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
                                 WHAT&apos;S NEXT
@@ -1061,7 +1073,7 @@ export default function StudentDashboard() {
                                 justifyContent: 'space-between',
                                 padding: '16px 20px',
                                 borderRadius: '12px',
-                                background: 'var(--bg-surface)',
+                                background: 'var(--bg-card)',
                                 border: '1px solid var(--border-subtle)',
                                 flexWrap: 'wrap',
                                 gap: '12px'
@@ -1095,9 +1107,117 @@ export default function StudentDashboard() {
                             </div>
                           </div>
                         </>
+                      ) : subjectSubTab === 'syllabus' ? (
+                        /* Dedicated Comprehensive Syllabus View */
+                        <div style={{ padding: '28px', borderRadius: '16px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+                            <div>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#3b82f6', fontSize: '0.78rem', fontWeight: '700', marginBottom: '4px' }}>
+                                <BookOpen size={15} />
+                                <span>Official Curriculum Roadmap • {curSubject.semester}</span>
+                              </div>
+                              <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                                Syllabus &amp; Lecture Delivery Schedule
+                              </h3>
+                              <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', margin: '4px 0 0' }}>
+                                {curSubject.name} ({curSubject.code}) • Faculty In-Charge: <strong>{curSubject.faculty}</strong>
+                              </p>
+                            </div>
+
+                            <button
+                              onClick={() => setSubjectSubTab('overview')}
+                              style={{
+                                background: 'var(--bg-card)',
+                                border: '1px solid var(--border-subtle)',
+                                color: '#3b82f6',
+                                borderRadius: '8px',
+                                padding: '6px 14px',
+                                fontSize: '0.8rem',
+                                fontWeight: '600',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              ← Back to Overview
+                            </button>
+                          </div>
+
+                          {/* Syllabus Coverage Summary Banner */}
+                          <div style={{ padding: '18px 20px', borderRadius: '12px', background: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.25)', marginBottom: '24px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                              <span style={{ fontSize: '0.84rem', fontWeight: '700', color: '#3b82f6' }}>
+                                Overall Syllabus Coverage
+                              </span>
+                              <span style={{ fontSize: '1rem', fontWeight: '800', color: '#3b82f6' }}>
+                                {curSubject.syllabusPercent}% Completed
+                              </span>
+                            </div>
+                            <div style={{ height: '7px', background: 'rgba(59, 130, 246, 0.15)', borderRadius: '4px', overflow: 'hidden' }}>
+                              <div style={{ width: `${curSubject.syllabusPercent}%`, height: '100%', background: '#3b82f6', borderRadius: '4px' }} />
+                            </div>
+                            <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '6px' }}>
+                              {curSubject.syllabusTopics} (Target completed before semester-end examinations)
+                            </small>
+                          </div>
+
+                          {/* Unit / Module List */}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                            {[
+                              { unit: 'Unit 1: Introduction & Problem Solving Agents', topics: '8 of 8 topics delivered', desc: 'AI foundations, intelligent agents, uninformed & heuristic state-space search (BFS, DFS, A*, IDA*).', status: 'Completed', color: '#10b981' },
+                              { unit: 'Unit 2: Adversarial Search & Constraint Satisfaction', topics: '10 of 10 topics delivered', desc: 'Minimax algorithm, Alpha-Beta pruning, game trees, CSP backtracking and constraint propagation.', status: 'Completed', color: '#10b981' },
+                              { unit: 'Unit 3: Knowledge Representation & Logical Reasoning', topics: '12 of 12 topics delivered', desc: 'Propositional logic, First-order predicate calculus, resolution, forward/backward chaining, semantic nets.', status: 'Completed', color: '#10b981' },
+                              { unit: 'Unit 4: Machine Learning & Probabilistic Inference', topics: '10 of 10 topics delivered', desc: 'Bayesian networks, Hidden Markov Models, decision trees, reinforcement learning paradigms.', status: 'Completed', color: '#10b981' },
+                              { unit: 'Unit 5: Deep Learning, Computer Vision & AI Ethics', topics: '0 of 1 topic remaining', desc: 'Convolutional neural networks, Transformers in NLP, autonomous systems safety & ethical AI guidelines.', status: 'In Progress', color: '#f59e0b' }
+                            ].map((mod, idx) => (
+                              <div
+                                key={idx}
+                                style={{
+                                  padding: '16px 20px',
+                                  borderRadius: '12px',
+                                  background: 'var(--bg-card)',
+                                  border: '1px solid var(--border-subtle)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  flexWrap: 'wrap',
+                                  gap: '12px'
+                                }}
+                              >
+                                <div>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                                    <strong style={{ fontSize: '0.92rem', color: 'var(--text-main)' }}>{mod.unit}</strong>
+                                    <span style={{ fontSize: '0.68rem', padding: '2px 8px', borderRadius: '4px', background: `${mod.color}15`, color: mod.color, border: `1px solid ${mod.color}35`, fontWeight: '700' }}>
+                                      {mod.status}
+                                    </span>
+                                  </div>
+                                  <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: '0 0 4px', lineHeight: 1.4 }}>
+                                    {mod.desc}
+                                  </p>
+                                  <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>
+                                    Progress: <strong>{mod.topics}</strong>
+                                  </small>
+                                </div>
+
+                                <button
+                                  style={{
+                                    padding: '7px 14px',
+                                    borderRadius: '8px',
+                                    background: 'transparent',
+                                    border: '1px solid var(--border-subtle)',
+                                    color: 'var(--text-main)',
+                                    fontSize: '0.8rem',
+                                    fontWeight: '600',
+                                    cursor: 'pointer'
+                                  }}
+                                >
+                                  View Notes
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
                       ) : (
-                        /* Subtab detail placeholder (Syllabus, Resources, Assignments, etc.) */
-                        <div className="butter-card" style={{ padding: '28px', borderRadius: '16px' }}>
+                        /* Other subtabs detail view (Resources, Assignments, etc.) */
+                        <div style={{ padding: '28px', borderRadius: '16px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                               <BookOpen size={20} color="#3b82f6" />
@@ -1108,7 +1228,7 @@ export default function StudentDashboard() {
                             <button
                               onClick={() => setSubjectSubTab('overview')}
                               style={{
-                                background: 'var(--bg-surface)',
+                                background: 'var(--bg-card)',
                                 border: '1px solid var(--border-subtle)',
                                 color: '#3b82f6',
                                 borderRadius: '8px',
@@ -1118,12 +1238,12 @@ export default function StudentDashboard() {
                                 cursor: 'pointer'
                               }}
                             >
-                              Back to Overview
+                              ← Back to Overview
                             </button>
                           </div>
                           
                           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', lineHeight: 1.6, marginBottom: '20px' }}>
-                            Viewing detailed {subjectSubTab} records for <strong>{curSubject.name}</strong> ({curSubject.code}).
+                            Viewing detailed records for <strong>{curSubject.name}</strong> ({curSubject.code}).
                           </p>
 
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -1140,7 +1260,7 @@ export default function StudentDashboard() {
                                   justifyContent: 'space-between',
                                   padding: '14px 18px',
                                   borderRadius: '10px',
-                                  background: 'var(--bg-surface)',
+                                  background: 'var(--bg-card)',
                                   border: '1px solid var(--border-subtle)',
                                   flexWrap: 'wrap',
                                   gap: '10px'
