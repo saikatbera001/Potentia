@@ -30,13 +30,21 @@ import {
   TrendingUp,
   Trophy,
   Clock,
-  Users
+  ChevronLeft,
+  Folder,
+  HelpCircle,
+  CheckSquare,
+  ShieldCheck,
+  LayoutGrid,
+  ClipboardCheck
 } from 'lucide-react';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedSubjectId, setSelectedSubjectId] = useState('ai');
+  const [subjectSubTab, setSubjectSubTab] = useState('overview');
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== 'undefined') {
       const h = window.location.hash;
@@ -119,6 +127,135 @@ export default function StudentDashboard() {
       { name: 'Full-Stack Web Development', code: 'MCA-304', marks: 95, grade: 'O' },
     ]}
   ];
+
+  const subjectsList = [
+    {
+      id: 'ai',
+      name: 'Artificial Intelligence',
+      code: 'MCAN302',
+      type: 'Theory',
+      semester: '3rd semester',
+      session: '2026-27 Odd',
+      classGroup: 'MCA: All',
+      faculty: 'SUDIP BARIK',
+      attendancePercent: 14,
+      attendancePeriods: '6 of 42 periods',
+      targetPeriodsMsg: 'Attend the next 102 periods to get back to 75%.',
+      syllabusPercent: 98,
+      syllabusTopics: '40 of 41 topics taught so far',
+      assignmentScore: '—',
+      assignmentSub: 'nothing graded yet',
+      quizScore: '93%',
+      quizSub: '14 of 15 marks · 1 result out',
+      notesDownloaded: '—',
+      notesSub: 'none posted yet',
+      questionBankPercent: 0,
+      questionBankSub: '0 of 5 sets',
+      classesHeld: 21,
+      classesPeriods: '42 periods · last on 06 Nov 2026',
+      assignmentsDue: 0,
+      assignmentsDueSub: 'nothing to submit',
+      quizzesCount: 0,
+      quizzesSub: '1 result out',
+      unopenedFiles: 5,
+      unopenedLocation: '5 in Question Banks'
+    },
+    {
+      id: 'algo',
+      name: 'Advanced Algorithms & DSA',
+      code: 'MCAN301',
+      type: 'Theory & Lab',
+      semester: '3rd semester',
+      session: '2026-27 Odd',
+      classGroup: 'MCA: All',
+      faculty: 'ARIPRA BISWAS',
+      attendancePercent: 92,
+      attendancePeriods: '38 of 42 periods',
+      targetPeriodsMsg: 'Well above the 75% requirement.',
+      syllabusPercent: 95,
+      syllabusTopics: '39 of 41 topics taught so far',
+      assignmentScore: '96%',
+      assignmentSub: '3 graded assignments',
+      quizScore: '90%',
+      quizSub: '18 of 20 marks · 2 results out',
+      notesDownloaded: '100%',
+      notesSub: '8 files downloaded',
+      questionBankPercent: 80,
+      questionBankSub: '4 of 5 sets',
+      classesHeld: 21,
+      classesPeriods: '42 periods · last on 08 Nov 2026',
+      assignmentsDue: 1,
+      assignmentsDueSub: 'due by 28 Nov 2026',
+      quizzesCount: 1,
+      quizzesSub: 'scheduled for Dec 02',
+      unopenedFiles: 1,
+      unopenedLocation: '1 in Notes'
+    },
+    {
+      id: 'cloud',
+      name: 'Cloud Computing Architecture',
+      code: 'MCAN303',
+      type: 'Theory',
+      semester: '3rd semester',
+      session: '2026-27 Odd',
+      classGroup: 'MCA: All',
+      faculty: 'M. CHATTERJEE',
+      attendancePercent: 85,
+      attendancePeriods: '36 of 42 periods',
+      targetPeriodsMsg: 'Target 75% maintained.',
+      syllabusPercent: 88,
+      syllabusTopics: '36 of 41 topics taught so far',
+      assignmentScore: '89%',
+      assignmentSub: '2 graded assignments',
+      quizScore: '87%',
+      quizSub: '13 of 15 marks · 1 result out',
+      notesDownloaded: '75%',
+      notesSub: '6 files downloaded',
+      questionBankPercent: 60,
+      questionBankSub: '3 of 5 sets',
+      classesHeld: 21,
+      classesPeriods: '42 periods · last on 05 Nov 2026',
+      assignmentsDue: 0,
+      assignmentsDueSub: 'nothing to submit',
+      quizzesCount: 0,
+      quizzesSub: 'all caught up',
+      unopenedFiles: 2,
+      unopenedLocation: '2 in Question Banks'
+    },
+    {
+      id: 'fullstack',
+      name: 'Full-Stack Web Development',
+      code: 'MCAN304',
+      type: 'Practical / Lab',
+      semester: '3rd semester',
+      session: '2026-27 Odd',
+      classGroup: 'MCA: All',
+      faculty: 'DR. P. DAS',
+      attendancePercent: 95,
+      attendancePeriods: '40 of 42 periods',
+      targetPeriodsMsg: 'Exemplary lab participation.',
+      syllabusPercent: 100,
+      syllabusTopics: '41 of 41 topics taught so far',
+      assignmentScore: '98%',
+      assignmentSub: '4 projects evaluated',
+      quizScore: '95%',
+      quizSub: '19 of 20 marks · 2 results out',
+      notesDownloaded: '100%',
+      notesSub: '12 resources cached',
+      questionBankPercent: 100,
+      questionBankSub: '5 of 5 sets completed',
+      classesHeld: 21,
+      classesPeriods: '42 periods · last on 07 Nov 2026',
+      assignmentsDue: 1,
+      assignmentsDueSub: 'project demo submission',
+      quizzesCount: 0,
+      quizzesSub: 'completed',
+      unopenedFiles: 0,
+      unopenedLocation: 'All files reviewed'
+    }
+  ];
+
+  const curSubject = subjectsList.find(s => s.id === selectedSubjectId) || subjectsList[0];
 
   // Metrics
   const academicScore = 88;
@@ -401,192 +538,776 @@ export default function StudentDashboard() {
           {/* ===================== MY CLASS TAB ===================== */}
           {activeTab === 'myclass' && (
             <>
-              {/* Header */}
-              <div style={{ marginBottom: '28px' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4f46e5', fontSize: '0.82rem', fontWeight: '700', marginBottom: '8px' }}>
-                  <BookOpen size={15} />
-                  <span>Class Portal • Session {session}</span>
-                </div>
-                <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
-                  My Class &amp; Academic Routine
-                </h2>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
-                  Department of {dept} • Semester 3 • Section A • Class Mentor: Prof. Aripra Biswas
-                </p>
-              </div>
+              {selectedSubjectId ? (
+                /* --- SUBJECT DETAIL PORTAL (Artificial Intelligence & Courses) --- */
+                <div>
+                  {/* Subject Header Card */}
+                  <div
+                    className="butter-card"
+                    style={{
+                      padding: '20px 24px',
+                      marginBottom: '20px',
+                      borderRadius: '16px',
+                      border: '1px solid var(--border-subtle)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
+                      <button
+                        onClick={() => setSelectedSubjectId(null)}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#3b82f6',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          fontSize: '0.88rem',
+                          fontWeight: '600',
+                          padding: '4px 0'
+                        }}
+                      >
+                        <ChevronLeft size={18} /> My Classes
+                      </button>
 
-              {/* Class KPI Summary Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '28px' }}>
-                <div className="butter-card" style={{ padding: '22px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#eef2ff', border: '1px solid #c7d2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4f46e5' }}>
-                      <GraduationCap size={20} />
-                    </div>
-                    <span className="butter-badge butter-badge-indigo">Department</span>
-                  </div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Degree &amp; Batch</span>
-                  <div style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '4px 0 8px' }}>{dept} {session}</div>
-                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block' }}>Semester 3 • Section A • Room 302</small>
-                </div>
-
-                <div className="butter-card" style={{ padding: '22px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfdf5', border: '1px solid #a7f3d0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
-                      <UserCheck size={20} />
-                    </div>
-                    <span className="butter-badge butter-badge-emerald">HOD / Mentor</span>
-                  </div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Class Mentor</span>
-                  <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#10b981', margin: '4px 0 8px' }}>Prof. Aripra Biswas</div>
-                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block' }}>Office: CS Faculty Block Room 204</small>
-                </div>
-
-                <div className="butter-card" style={{ padding: '22px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfeff', border: '1px solid #a5f3fc', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0891b2' }}>
-                      <Users size={20} />
-                    </div>
-                    <span className="butter-badge butter-badge-cyan">Class Strength</span>
-                  </div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Enrolled Students</span>
-                  <div style={{ fontSize: '1.6rem', fontWeight: '800', color: '#0891b2', margin: '4px 0 8px' }}>58 Students</div>
-                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block' }}>Average Attendance: 94.6%</small>
-                </div>
-              </div>
-
-              {/* Today's Timetable & Schedule */}
-              <div className="butter-card" style={{ padding: '28px', marginBottom: '28px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Clock size={20} color="#4f46e5" />
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
-                      Weekly Class Timetable &amp; Lecture Schedule
-                    </h3>
-                  </div>
-                  <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.74rem' }}>
-                    Room 302 &amp; Lab 4
-                  </span>
-                </div>
-
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Time Slot</th>
-                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Subject &amp; Code</th>
-                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Faculty</th>
-                        <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Venue</th>
-                        <th style={{ textAlign: 'center', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Days</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[
-                        { time: '10:00 AM - 11:30 AM', subject: 'Advanced Algorithms & DSA (MCA-301)', faculty: 'Prof. Aripra Biswas', venue: 'Room 302', days: 'Mon, Wed, Fri', current: true },
-                        { time: '11:45 AM - 01:15 PM', subject: 'Machine Learning & Neural Nets (MCA-302)', faculty: 'Dr. S. K. Roy', venue: 'Lab 4 (AI Lab)', days: 'Tue, Thu', current: false },
-                        { time: '02:00 PM - 03:30 PM', subject: 'Cloud Computing Architecture (MCA-303)', faculty: 'Prof. M. Chatterjee', venue: 'Room 302', days: 'Mon, Wed', current: false },
-                        { time: '03:45 PM - 05:15 PM', subject: 'Full-Stack Web Dev Lab (MCA-304)', faculty: 'Dr. P. Das', venue: 'Software Lab 2', days: 'Fri', current: false }
-                      ].map((slot, idx) => (
-                        <tr key={idx} style={{
-                          borderBottom: '1px solid var(--border-subtle)',
-                          background: slot.current ? 'var(--bg-accent-indigo)' : 'transparent'
-                        }}>
-                          <td style={{ padding: '12px 14px', fontWeight: '600', color: slot.current ? '#4f46e5' : 'var(--text-main)', whiteSpace: 'nowrap' }}>
-                            {slot.time}
-                          </td>
-                          <td style={{ padding: '12px 14px', fontWeight: '600', color: 'var(--text-main)' }}>
-                            {slot.subject}
-                            {slot.current && <span className="butter-badge butter-badge-indigo" style={{ marginLeft: '8px', fontSize: '0.68rem', padding: '1px 6px' }}>Current</span>}
-                          </td>
-                          <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>{slot.faculty}</td>
-                          <td style={{ padding: '12px 14px', color: '#0891b2', fontWeight: '500' }}>{slot.venue}</td>
-                          <td style={{ padding: '12px 14px', textAlign: 'center', color: 'var(--text-subtle)', fontSize: '0.8rem' }}>{slot.days}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Class Notice Board & Course Modules Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', marginBottom: '28px' }}>
-                {/* Notice Board */}
-                <div className="butter-card" style={{ padding: '24px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
-                    <Activity size={20} color="#d97706" />
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
-                      Class Announcements &amp; Notices
-                    </h3>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {[
-                      { title: 'Minor Project Mid-Term Submission', desc: 'Upload report documents & GitHub repository links before Nov 28.', date: 'Posted Today', tag: 'Urgent', color: '#e11d48' },
-                      { title: 'IoT Hardware Lab Attendance Sync', desc: 'All RFID check-in discrepancies for Week 4 have been verified by mentor.', date: 'Yesterday', tag: 'Update', color: '#0891b2' },
-                      { title: 'Special Seminar: Computer Vision in Production', desc: 'Guest lecture on DeepFace & edge AI deployment this Friday at 3 PM.', date: '3 days ago', tag: 'Event', color: '#7c3aed' }
-                    ].map((n, i) => (
-                      <div key={i} style={{
-                        padding: '14px',
-                        borderRadius: '12px',
-                        background: 'var(--bg-surface)',
-                        border: '1px solid var(--border-subtle)'
-                      }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                          <span className="butter-badge butter-badge-amber" style={{ fontSize: '0.68rem', padding: '2px 8px', color: n.color, borderColor: `${n.color}35`, background: `${n.color}15` }}>
-                            {n.tag}
-                          </span>
-                          <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>{n.date}</small>
-                        </div>
-                        <strong style={{ fontSize: '0.88rem', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>
-                          {n.title}
-                        </strong>
-                        <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', margin: 0, lineHeight: 1.4 }}>
-                          {n.desc}
-                        </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>Switch Subject:</span>
+                        <select
+                          value={curSubject.id}
+                          onChange={(e) => setSelectedSubjectId(e.target.value)}
+                          style={{
+                            background: 'var(--bg-surface)',
+                            color: 'var(--text-main)',
+                            border: '1px solid var(--border-subtle)',
+                            borderRadius: '8px',
+                            padding: '4px 10px',
+                            fontSize: '0.82rem',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {subjectsList.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name} ({s.code})
+                            </option>
+                          ))}
+                        </select>
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Classmates / Peer Contacts */}
-                <div className="butter-card" style={{ padding: '24px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <Users size={20} color="#4f46e5" />
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
-                        Class Representatives &amp; Peers
-                      </h3>
                     </div>
-                    <span style={{ fontSize: '0.78rem', color: '#4f46e5', fontWeight: '600' }}>Section A</span>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                      <h2 style={{ fontSize: '1.65rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                        {curSubject.name}
+                      </h2>
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: '600',
+                          padding: '3px 9px',
+                          borderRadius: '6px',
+                          background: 'rgba(59, 130, 246, 0.15)',
+                          color: '#60a5fa',
+                          border: '1px solid rgba(59, 130, 246, 0.3)'
+                        }}
+                      >
+                        {curSubject.type}
+                      </span>
+                    </div>
+
+                    <p style={{ color: 'var(--text-subtle)', fontSize: '0.84rem', margin: '0 0 4px' }}>
+                      {curSubject.code} · MCA MCA · {curSubject.semester} · {curSubject.session} · {curSubject.classGroup}
+                    </p>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', margin: 0 }}>
+                      taught by <strong style={{ color: 'var(--text-main)' }}>{curSubject.faculty}</strong>
+                    </p>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {[
-                      { name: 'Saikat Bera (You)', roll: '18771025033', role: 'Student', status: 'Online' },
-                      { name: 'Aripra Biswas', roll: '18771025001', role: 'Class Representative', status: 'In Class' },
-                      { name: 'Rohan Sharma', roll: '18771025014', role: 'Tech Lead / Peer', status: 'Lab 4' },
-                      { name: 'Pooja Sen', roll: '18771025022', role: 'Cultural Lead / Peer', status: 'Online' }
-                    ].map((p, idx) => (
-                      <div key={idx} style={{
-                        padding: '10px 14px',
-                        borderRadius: '10px',
-                        background: 'var(--bg-surface)',
-                        border: '1px solid var(--border-subtle)',
+                  {/* Two-Column Layout: Left Sub-Nav + Right Subject Content */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr)) minmax(0, 3.2fr)', gap: '20px', alignItems: 'start' }}>
+                    
+                    {/* Left Sub-Sidebar Menu */}
+                    <div
+                      className="butter-card"
+                      style={{
+                        padding: '16px',
+                        borderRadius: '16px',
                         display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between'
-                      }}>
-                        <div>
-                          <strong style={{ fontSize: '0.86rem', color: 'var(--text-main)', display: 'block' }}>{p.name}</strong>
-                          <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>{p.roll} • {p.role}</small>
+                        flexDirection: 'column',
+                        gap: '16px'
+                      }}
+                    >
+                      {/* Overview Active Button */}
+                      <button
+                        onClick={() => setSubjectSubTab('overview')}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '10px 14px',
+                          borderRadius: '10px',
+                          border: 'none',
+                          background: subjectSubTab === 'overview' ? '#2563eb' : 'transparent',
+                          color: subjectSubTab === 'overview' ? '#ffffff' : 'var(--text-main)',
+                          fontWeight: '700',
+                          fontSize: '0.88rem',
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          transition: 'all 0.15s ease'
+                        }}
+                      >
+                        <LayoutGrid size={17} />
+                        <span>Overview</span>
+                      </button>
+
+                      {/* LEARNING Category */}
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: '700', letterSpacing: '0.7px', color: 'var(--text-subtle)', textTransform: 'uppercase', padding: '0 10px 8px' }}>
+                          LEARNING
                         </div>
-                        <span className="butter-badge butter-badge-emerald" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                          {p.status}
-                        </span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          {[
+                            { key: 'syllabus', label: 'Syllabus', icon: BookOpen },
+                            { key: 'schedule', label: 'Topic Wise Delivery Schedule', icon: Calendar },
+                            { key: 'resources', label: 'Learning Resources', icon: Folder },
+                            { key: 'questionbank', label: 'Question Banks', icon: HelpCircle },
+                            { key: 'forum', label: 'Discussion Forum', icon: MessageSquare }
+                          ].map((item) => {
+                            const IconComponent = item.icon;
+                            const isActive = subjectSubTab === item.key;
+                            return (
+                              <button
+                                key={item.key}
+                                onClick={() => setSubjectSubTab(item.key)}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '10px',
+                                  padding: '8px 12px',
+                                  borderRadius: '8px',
+                                  border: 'none',
+                                  background: isActive ? 'rgba(37, 99, 235, 0.15)' : 'transparent',
+                                  color: isActive ? '#3b82f6' : 'var(--text-muted)',
+                                  fontWeight: isActive ? '600' : '500',
+                                  fontSize: '0.83rem',
+                                  cursor: 'pointer',
+                                  textAlign: 'left',
+                                  transition: 'all 0.15s ease'
+                                }}
+                              >
+                                <IconComponent size={15} />
+                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* ASSESSMENT Category */}
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: '700', letterSpacing: '0.7px', color: 'var(--text-subtle)', textTransform: 'uppercase', padding: '0 10px 8px' }}>
+                          ASSESSMENT
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          {[
+                            { key: 'assignments', label: 'Assignments', icon: CheckSquare },
+                            { key: 'quizzes', label: 'Quizzes', icon: HelpCircle },
+                            { key: 'proctored', label: 'Proctored Tests', icon: ShieldCheck },
+                            { key: 'exams', label: 'Exams Performance', icon: BarChart3 }
+                          ].map((item) => {
+                            const IconComponent = item.icon;
+                            const isActive = subjectSubTab === item.key;
+                            return (
+                              <button
+                                key={item.key}
+                                onClick={() => setSubjectSubTab(item.key)}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '10px',
+                                  padding: '8px 12px',
+                                  borderRadius: '8px',
+                                  border: 'none',
+                                  background: isActive ? 'rgba(37, 99, 235, 0.15)' : 'transparent',
+                                  color: isActive ? '#3b82f6' : 'var(--text-muted)',
+                                  fontWeight: isActive ? '600' : '500',
+                                  fontSize: '0.83rem',
+                                  cursor: 'pointer',
+                                  textAlign: 'left',
+                                  transition: 'all 0.15s ease'
+                                }}
+                              >
+                                <IconComponent size={15} />
+                                <span>{item.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* ME Category */}
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: '700', letterSpacing: '0.7px', color: 'var(--text-subtle)', textTransform: 'uppercase', padding: '0 10px 8px' }}>
+                          ME
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          {[
+                            { key: 'myattendance', label: 'My Attendance', icon: ClipboardCheck }
+                          ].map((item) => {
+                            const IconComponent = item.icon;
+                            const isActive = subjectSubTab === item.key;
+                            return (
+                              <button
+                                key={item.key}
+                                onClick={() => setSubjectSubTab(item.key)}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '10px',
+                                  padding: '8px 12px',
+                                  borderRadius: '8px',
+                                  border: 'none',
+                                  background: isActive ? 'rgba(37, 99, 235, 0.15)' : 'transparent',
+                                  color: isActive ? '#3b82f6' : 'var(--text-muted)',
+                                  fontWeight: isActive ? '600' : '500',
+                                  fontSize: '0.83rem',
+                                  cursor: 'pointer',
+                                  textAlign: 'left',
+                                  transition: 'all 0.15s ease'
+                                }}
+                              >
+                                <IconComponent size={15} />
+                                <span>{item.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Subject Portal Details */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                      {subjectSubTab === 'overview' ? (
+                        <>
+                          {/* Top Metrics Card: Circular Attendance Ring + 2-Column Progress Gauges */}
+                          <div
+                            className="butter-card"
+                            style={{
+                              padding: '24px',
+                              borderRadius: '16px'
+                            }}
+                          >
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '28px', alignItems: 'center' }}>
+                              
+                              {/* Left Circular Attendance Gauge */}
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '10px 16px' }}>
+                                <div style={{ position: 'relative', width: '120px', height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                  <svg width="120" height="120" viewBox="0 0 120 120">
+                                    <circle
+                                      cx="60"
+                                      cy="60"
+                                      r="46"
+                                      fill="none"
+                                      stroke="var(--border-subtle)"
+                                      strokeWidth="8"
+                                    />
+                                    <circle
+                                      cx="60"
+                                      cy="60"
+                                      r="46"
+                                      fill="none"
+                                      stroke={curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981'}
+                                      strokeWidth="8"
+                                      strokeDasharray={2 * Math.PI * 46}
+                                      strokeDashoffset={2 * Math.PI * 46 * (1 - curSubject.attendancePercent / 100)}
+                                      strokeLinecap="round"
+                                      transform="rotate(-90 60 60)"
+                                      style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+                                    />
+                                  </svg>
+                                  <div
+                                    style={{
+                                      position: 'absolute',
+                                      fontWeight: '800',
+                                      fontSize: '1.45rem',
+                                      color: curSubject.attendancePercent < 75 ? '#f43f5e' : 'var(--text-main)'
+                                    }}
+                                  >
+                                    {curSubject.attendancePercent}%
+                                  </div>
+                                </div>
+
+                                <strong style={{ fontSize: '0.98rem', color: 'var(--text-main)', marginTop: '12px' }}>
+                                  My attendance
+                                </strong>
+                                <p style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', margin: '4px 0 0', lineHeight: 1.4 }}>
+                                  {curSubject.attendancePeriods}.{' '}
+                                  <span style={{ color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontWeight: '500' }}>
+                                    {curSubject.targetPeriodsMsg}
+                                  </span>
+                                </p>
+                              </div>
+
+                              {/* Right 2-Column Metrics */}
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '20px 28px' }}>
+                                
+                                {/* Column 1 */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                                  {/* Metric: Attendance */}
+                                  <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Attendance</span>
+                                      <span style={{ color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontWeight: '700' }}>
+                                        {curSubject.attendancePercent}%
+                                      </span>
+                                    </div>
+                                    <div style={{ position: 'relative', height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                      <div
+                                        style={{
+                                          width: `${curSubject.attendancePercent}%`,
+                                          height: '100%',
+                                          background: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981',
+                                          borderRadius: '4px'
+                                        }}
+                                      />
+                                      {/* Target 75% tick marker */}
+                                      <div
+                                        style={{
+                                          position: 'absolute',
+                                          left: '75%',
+                                          top: '-4px',
+                                          bottom: '-4px',
+                                          width: '2px',
+                                          background: 'var(--text-muted)'
+                                        }}
+                                        title="Target 75%"
+                                      />
+                                    </div>
+                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                      {curSubject.attendancePeriods} · target 75%
+                                    </small>
+                                  </div>
+
+                                  {/* Metric: Assignment score */}
+                                  <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '4px' }}>
+                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Assignment score</span>
+                                      <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.assignmentScore}</span>
+                                    </div>
+                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                      {curSubject.assignmentSub}
+                                    </small>
+                                  </div>
+
+                                  {/* Metric: Notes downloaded */}
+                                  <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '4px' }}>
+                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Notes downloaded</span>
+                                      <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.notesDownloaded}</span>
+                                    </div>
+                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                      {curSubject.notesSub}
+                                    </small>
+                                  </div>
+                                </div>
+
+                                {/* Column 2 */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                                  {/* Metric: Syllabus delivered */}
+                                  <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Syllabus delivered</span>
+                                      <span style={{ color: '#3b82f6', fontWeight: '700' }}>{curSubject.syllabusPercent}%</span>
+                                    </div>
+                                    <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                      <div
+                                        style={{
+                                          width: `${curSubject.syllabusPercent}%`,
+                                          height: '100%',
+                                          background: '#3b82f6',
+                                          borderRadius: '4px'
+                                        }}
+                                      />
+                                    </div>
+                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                      {curSubject.syllabusTopics}
+                                    </small>
+                                  </div>
+
+                                  {/* Metric: Quiz score */}
+                                  <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Quiz score</span>
+                                      <span style={{ color: '#3b82f6', fontWeight: '700' }}>{curSubject.quizScore}</span>
+                                    </div>
+                                    <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                      <div
+                                        style={{
+                                          width: '93%',
+                                          height: '100%',
+                                          background: '#3b82f6',
+                                          borderRadius: '4px'
+                                        }}
+                                      />
+                                    </div>
+                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                      {curSubject.quizSub}
+                                    </small>
+                                  </div>
+
+                                  {/* Metric: Question bank downloaded */}
+                                  <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '6px' }}>
+                                      <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>Question bank downloaded</span>
+                                      <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{curSubject.questionBankPercent}%</span>
+                                    </div>
+                                    <div style={{ height: '5px', background: 'var(--border-subtle)', borderRadius: '4px' }}>
+                                      <div
+                                        style={{
+                                          width: `${curSubject.questionBankPercent}%`,
+                                          height: '100%',
+                                          background: '#3b82f6',
+                                          borderRadius: '4px'
+                                        }}
+                                      />
+                                    </div>
+                                    <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', display: 'block', marginTop: '5px' }}>
+                                      {curSubject.questionBankSub}
+                                    </small>
+                                  </div>
+                                </div>
+
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 4 KPI Cards Grid */}
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '16px' }}>
+                            {/* Card 1: Classes Held */}
+                            <div className="butter-card" style={{ padding: '18px 20px', borderRadius: '14px' }}>
+                              <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                                CLASSES HELD
+                              </span>
+                              <div style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-main)', margin: '4px 0 2px' }}>
+                                {curSubject.classesHeld}
+                              </div>
+                              <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                {curSubject.classesPeriods}
+                              </small>
+                            </div>
+
+                            {/* Card 2: My Attendance (Highlighted with coral outline) */}
+                            <div
+                              className="butter-card"
+                              style={{
+                                padding: '18px 20px',
+                                borderRadius: '14px',
+                                border: curSubject.attendancePercent < 75 ? '1px solid rgba(244, 63, 94, 0.45)' : '1px solid rgba(16, 185, 129, 0.45)',
+                                background: curSubject.attendancePercent < 75 ? 'rgba(244, 63, 94, 0.04)' : 'rgba(16, 185, 129, 0.04)'
+                              }}
+                            >
+                              <span style={{ fontSize: '0.72rem', color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                                MY ATTENDANCE
+                              </span>
+                              <div style={{ fontSize: '1.75rem', fontWeight: '800', color: curSubject.attendancePercent < 75 ? '#f43f5e' : '#10b981', margin: '4px 0 2px' }}>
+                                {curSubject.attendancePercent}%
+                              </div>
+                              <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                {curSubject.attendancePeriods}
+                              </small>
+                            </div>
+
+                            {/* Card 3: Assignments Due */}
+                            <div className="butter-card" style={{ padding: '18px 20px', borderRadius: '14px' }}>
+                              <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                                ASSIGNMENTS DUE
+                              </span>
+                              <div style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-main)', margin: '4px 0 2px' }}>
+                                {curSubject.assignmentsDue}
+                              </div>
+                              <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                {curSubject.assignmentsDueSub}
+                              </small>
+                            </div>
+
+                            {/* Card 4: Quizzes */}
+                            <div className="butter-card" style={{ padding: '18px 20px', borderRadius: '14px' }}>
+                              <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                                QUIZZES
+                              </span>
+                              <div style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-main)', margin: '4px 0 2px' }}>
+                                {curSubject.quizzesCount}
+                              </div>
+                              <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem' }}>
+                                {curSubject.quizzesSub}
+                              </small>
+                            </div>
+                          </div>
+
+                          {/* WHAT'S NEXT Section */}
+                          <div className="butter-card" style={{ padding: '22px 24px', borderRadius: '16px' }}>
+                            <div style={{ marginBottom: '14px' }}>
+                              <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                                WHAT&apos;S NEXT
+                              </span>
+                              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                                Things to do in this class, most urgent first
+                              </div>
+                            </div>
+
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                padding: '16px 20px',
+                                borderRadius: '12px',
+                                background: 'var(--bg-surface)',
+                                border: '1px solid var(--border-subtle)',
+                                flexWrap: 'wrap',
+                                gap: '12px'
+                              }}
+                            >
+                              <div>
+                                <strong style={{ fontSize: '0.92rem', color: 'var(--text-main)', display: 'block', marginBottom: '2px' }}>
+                                  {curSubject.unopenedFiles} files you haven&apos;t opened
+                                </strong>
+                                <small style={{ color: 'var(--text-subtle)', fontSize: '0.78rem' }}>
+                                  {curSubject.unopenedLocation}
+                                </small>
+                              </div>
+
+                              <button
+                                onClick={() => setSubjectSubTab('questionbank')}
+                                style={{
+                                  padding: '8px 18px',
+                                  borderRadius: '8px',
+                                  background: 'transparent',
+                                  border: '1px solid var(--border-subtle)',
+                                  color: 'var(--text-main)',
+                                  fontSize: '0.84rem',
+                                  fontWeight: '600',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s ease'
+                                }}
+                              >
+                                Open notes
+                              </button>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        /* Subtab detail placeholder (Syllabus, Resources, Assignments, etc.) */
+                        <div className="butter-card" style={{ padding: '28px', borderRadius: '16px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <BookOpen size={20} color="#3b82f6" />
+                              <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: 'var(--text-main)', margin: 0, textTransform: 'capitalize' }}>
+                                {subjectSubTab.replace('-', ' ')}
+                              </h3>
+                            </div>
+                            <button
+                              onClick={() => setSubjectSubTab('overview')}
+                              style={{
+                                background: 'var(--bg-surface)',
+                                border: '1px solid var(--border-subtle)',
+                                color: '#3b82f6',
+                                borderRadius: '8px',
+                                padding: '6px 14px',
+                                fontSize: '0.8rem',
+                                fontWeight: '600',
+                                cursor: 'pointer'
+                              }}
+                            >
+                              Back to Overview
+                            </button>
+                          </div>
+                          
+                          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', lineHeight: 1.6, marginBottom: '20px' }}>
+                            Viewing detailed {subjectSubTab} records for <strong>{curSubject.name}</strong> ({curSubject.code}).
+                          </p>
+
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {[
+                              { title: `${curSubject.name} - Module Unit 1 & 2 Complete Lecture Deck`, type: 'PDF Document', size: '4.2 MB', date: 'Updated 2 days ago' },
+                              { title: `${curSubject.code} Mid-Semester Practice Question Set (5 Topics)`, type: 'Question Bank', size: '1.8 MB', date: 'Posted 06 Nov 2026' },
+                              { title: 'Interactive Problem Solving & Lab Code Snippets', type: 'Source Archive', size: '12.4 MB', date: 'Posted 01 Nov 2026' }
+                            ].map((res, i) => (
+                              <div
+                                key={i}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  padding: '14px 18px',
+                                  borderRadius: '10px',
+                                  background: 'var(--bg-surface)',
+                                  border: '1px solid var(--border-subtle)',
+                                  flexWrap: 'wrap',
+                                  gap: '10px'
+                                }}
+                              >
+                                <div>
+                                  <strong style={{ fontSize: '0.88rem', color: 'var(--text-main)', display: 'block' }}>{res.title}</strong>
+                                  <small style={{ color: 'var(--text-subtle)', fontSize: '0.76rem' }}>{res.type} • {res.size} • {res.date}</small>
+                                </div>
+                                <button
+                                  style={{
+                                    padding: '6px 14px',
+                                    borderRadius: '6px',
+                                    background: '#2563eb',
+                                    border: 'none',
+                                    color: '#ffffff',
+                                    fontSize: '0.78rem',
+                                    fontWeight: '600',
+                                    cursor: 'pointer'
+                                  }}
+                                >
+                                  Download
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* --- ALL CLASSES OVERVIEW & TIMETABLE --- */
+                <div>
+                  <div style={{ marginBottom: '28px' }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4f46e5', fontSize: '0.82rem', fontWeight: '700', marginBottom: '8px' }}>
+                      <BookOpen size={15} />
+                      <span>Class Portal • Session {session}</span>
+                    </div>
+                    <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
+                      My Classes &amp; Academic Routine
+                    </h2>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
+                      Department of {dept} • Semester 3 • Section A • Class Mentor: Prof. Aripra Biswas
+                    </p>
+                  </div>
+
+                  {/* Course Cards Grid */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                    {subjectsList.map((subj) => (
+                      <div
+                        key={subj.id}
+                        onClick={() => setSelectedSubjectId(subj.id)}
+                        className="butter-card"
+                        style={{
+                          padding: '22px',
+                          cursor: 'pointer',
+                          borderRadius: '16px',
+                          border: '1px solid var(--border-subtle)',
+                          transition: 'all 0.2s ease',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between'
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '2px 8px', borderRadius: '6px', background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}>
+                              {subj.code}
+                            </span>
+                            <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.68rem' }}>
+                              {subj.type}
+                            </span>
+                          </div>
+
+                          <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 4px' }}>
+                            {subj.name}
+                          </h3>
+                          <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem', margin: '0 0 14px' }}>
+                            Taught by <strong>{subj.faculty}</strong>
+                          </p>
+
+                          {/* Mini Attendance & Syllabus */}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+                            <div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', marginBottom: '3px' }}>
+                                <span style={{ color: 'var(--text-subtle)' }}>Attendance</span>
+                                <span style={{ fontWeight: '700', color: subj.attendancePercent < 75 ? '#f43f5e' : '#10b981' }}>{subj.attendancePercent}%</span>
+                              </div>
+                              <div style={{ height: '4px', background: 'var(--border-subtle)', borderRadius: '3px' }}>
+                                <div style={{ width: `${subj.attendancePercent}%`, height: '100%', background: subj.attendancePercent < 75 ? '#f43f5e' : '#10b981', borderRadius: '3px' }} />
+                              </div>
+                            </div>
+                            <div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', marginBottom: '3px' }}>
+                                <span style={{ color: 'var(--text-subtle)' }}>Syllabus Covered</span>
+                                <span style={{ fontWeight: '700', color: '#3b82f6' }}>{subj.syllabusPercent}%</span>
+                              </div>
+                              <div style={{ height: '4px', background: 'var(--border-subtle)', borderRadius: '3px' }}>
+                                <div style={{ width: `${subj.syllabusPercent}%`, height: '100%', background: '#3b82f6', borderRadius: '3px' }} />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
+                          <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{subj.classesHeld} classes held</span>
+                          <span style={{ fontSize: '0.8rem', color: '#3b82f6', fontWeight: '600' }}>Open Portal →</span>
+                        </div>
                       </div>
                     ))}
                   </div>
+
+                  {/* Weekly Class Timetable */}
+                  <div className="butter-card" style={{ padding: '28px', marginBottom: '28px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Clock size={20} color="#4f46e5" />
+                        <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                          Weekly Class Timetable &amp; Lecture Schedule
+                        </h3>
+                      </div>
+                      <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.74rem' }}>
+                        Room 302 &amp; Lab 4
+                      </span>
+                    </div>
+
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
+                        <thead>
+                          <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                            <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Time Slot</th>
+                            <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Subject &amp; Code</th>
+                            <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Faculty</th>
+                            <th style={{ textAlign: 'left', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Venue</th>
+                            <th style={{ textAlign: 'center', padding: '10px 14px', color: 'var(--text-subtle)', fontWeight: '600', fontSize: '0.76rem', textTransform: 'uppercase' }}>Days</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {[
+                            { time: '10:00 AM - 11:30 AM', subject: 'Advanced Algorithms & DSA (MCA-301)', faculty: 'Prof. Aripra Biswas', venue: 'Room 302', days: 'Mon, Wed, Fri', current: true },
+                            { time: '11:45 AM - 01:15 PM', subject: 'Machine Learning & Neural Nets (MCA-302)', faculty: 'Dr. S. K. Roy', venue: 'Lab 4 (AI Lab)', days: 'Tue, Thu', current: false },
+                            { time: '02:00 PM - 03:30 PM', subject: 'Cloud Computing Architecture (MCA-303)', faculty: 'Prof. M. Chatterjee', venue: 'Room 302', days: 'Mon, Wed', current: false },
+                            { time: '03:45 PM - 05:15 PM', subject: 'Full-Stack Web Dev Lab (MCA-304)', faculty: 'Dr. P. Das', venue: 'Software Lab 2', days: 'Fri', current: false }
+                          ].map((slot, idx) => (
+                            <tr key={idx} style={{
+                              borderBottom: '1px solid var(--border-subtle)',
+                              background: slot.current ? 'var(--bg-accent-indigo)' : 'transparent'
+                            }}>
+                              <td style={{ padding: '12px 14px', fontWeight: '600', color: slot.current ? '#4f46e5' : 'var(--text-main)', whiteSpace: 'nowrap' }}>
+                                {slot.time}
+                              </td>
+                              <td style={{ padding: '12px 14px', fontWeight: '600', color: 'var(--text-main)' }}>
+                                {slot.subject}
+                                {slot.current && <span className="butter-badge butter-badge-indigo" style={{ marginLeft: '8px', fontSize: '0.68rem', padding: '1px 6px' }}>Current</span>}
+                              </td>
+                              <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>{slot.faculty}</td>
+                              <td style={{ padding: '12px 14px', color: '#0891b2', fontWeight: '500' }}>{slot.venue}</td>
+                              <td style={{ padding: '12px 14px', textAlign: 'center', color: 'var(--text-subtle)', fontSize: '0.8rem' }}>{slot.days}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </>
           )}
 
