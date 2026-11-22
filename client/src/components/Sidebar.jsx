@@ -10,7 +10,9 @@ import {
   Award,
   LogOut,
   UserCheck,
-  BookOpen
+  BookOpen,
+  AlertTriangle,
+  Settings
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
@@ -33,11 +35,15 @@ export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
   ];
 
   const facultyLinks = [
-    { key: 'overview', to: '/faculty/dashboard', label: 'Overview & Analytics', icon: LayoutDashboard },
-    { key: 'evaluation', to: '/faculty/evaluation', label: 'Student Evaluation', icon: ClipboardCheck },
-    { key: 'students', to: '/faculty/dashboard#students', label: 'Enrolled Students', icon: Users },
+    { key: 'overview', to: '/faculty/dashboard#overview', label: 'Overview & Analytics', icon: LayoutDashboard },
+    { key: 'academics', to: '/faculty/dashboard#academics', label: 'Academics', icon: BookOpen },
+    { key: 'evaluation', to: '/faculty/dashboard#evaluation', label: 'Student Evaluation', icon: ClipboardCheck },
+    { key: 'students', to: '/faculty/dashboard#students', label: 'Students', icon: Users },
+    { key: 'mentorship', to: '/faculty/dashboard#mentorship', label: 'Mentorship', icon: UserCheck },
     { key: 'iot', to: '/faculty/dashboard#iot', label: 'IoT Activity Stream', icon: Cpu },
     { key: 'reports', to: '/faculty/dashboard#reports', label: 'Potentiality Reports', icon: BarChart3 },
+    { key: 'alerts', to: '/faculty/dashboard#alerts', label: 'Alerts & Tasks', icon: AlertTriangle },
+    { key: 'settings', to: '/faculty/dashboard#settings', label: 'Settings', icon: Settings },
   ];
 
   const links = isFaculty ? facultyLinks : studentLinks;
@@ -100,13 +106,14 @@ export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
             const isHashMatch = itemHash && (
               location.hash === itemHash ||
               rawHash === itemHash.toLowerCase() ||
-              (item.key === 'myclass' && rawHash.includes('class'))
+              (item.key === 'myclass' && rawHash.includes('class')) ||
+              (item.key === 'overview' && (!location.hash || location.hash === '#overview' || location.hash === '#dashboard'))
             );
             const isActive = activeTab && item.key
               ? activeTab === item.key
               : (itemHash
                   ? location.pathname === item.to.split('#')[0] && isHashMatch
-                  : location.pathname === item.to && (!location.hash || location.hash === '#dashboard'));
+                  : location.pathname === item.to && (!location.hash || location.hash === '#dashboard' || location.hash === '#overview'));
             return (
               <Link
                 key={item.to}
