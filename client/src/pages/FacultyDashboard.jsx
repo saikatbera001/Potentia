@@ -23,7 +23,15 @@ import {
   ChevronDown,
   Sliders,
   FileText,
-  Mail
+  Mail,
+  CheckSquare,
+  HelpCircle,
+  Send,
+  Lock,
+  Unlock,
+  Clock,
+  Eye,
+  Check
 } from 'lucide-react';
 
 export default function FacultyDashboard() {
@@ -157,6 +165,216 @@ export default function FacultyDashboard() {
     return matchesSearch && matchesDept && matchesAttendance;
   });
 
+  // Dynamic KPI Counts
+  const totalEnrolled = actingRole === 'mentor'
+    ? students.filter(s => s.isMyMentee).length
+    : students.length;
+
+  const avgScore = (
+    (actingRole === 'mentor' ? students.filter(s => s.isMyMentee) : students)
+      .reduce((acc, curr) => acc + parseFloat(curr.total), 0) / (totalEnrolled || 1)
+  ).toFixed(1);
+
+  const shortageCount = (
+    actingRole === 'mentor' ? students.filter(s => s.isMyMentee) : students
+  ).filter(s => s.attendance < 75).length;
+
+  const evaluationsCompletedCount = (
+    actingRole === 'mentor' ? students.filter(s => s.isMyMentee) : students
+  ).filter(s => s.eval > 0).length;
+
+  // ===================== ACADEMICS MODULE STATE =====================
+  const [academicSubTab, setAcademicSubTab] = useState('subjects'); // 'subjects' | 'assignments' | 'quizzes' | 'gradebook' | 'attendance'
+  const [academicSubjectFilter, setAcademicSubjectFilter] = useState('ALL');
+  const [createAssignmentModalOpen, setCreateAssignmentModalOpen] = useState(false);
+  const [createQuizModalOpen, setCreateQuizModalOpen] = useState(false);
+  const [activeReviewAssignment, setActiveReviewAssignment] = useState(null);
+
+  // Subjects with assignments and quizzes counts
+  const [academicSubjects] = useState([
+    {
+      code: 'MCAN301',
+      name: 'Advanced Algorithms & DSA',
+      classes: 21,
+      students: 58,
+      avgMarks: '84.2%',
+      assignmentsCount: 3,
+      quizzesCount: 2,
+      locked: false
+    },
+    {
+      code: 'MCAN302',
+      name: 'Machine Learning & Neural Nets',
+      classes: 21,
+      students: 58,
+      avgMarks: '88.6%',
+      assignmentsCount: 2,
+      quizzesCount: 3,
+      locked: false
+    },
+    {
+      code: 'MCAN303',
+      name: 'Cloud Computing Architecture',
+      classes: 20,
+      students: 58,
+      avgMarks: '81.4%',
+      assignmentsCount: 2,
+      quizzesCount: 1,
+      locked: true
+    }
+  ]);
+
+  // Assignments List
+  const [assignments, setAssignments] = useState([
+    {
+      id: 'ASN-301-1',
+      subject: 'MCAN301',
+      title: 'Dynamic Programming & Graph Traversal Problem Set',
+      type: 'Problem Set',
+      due: '28 Nov 2026',
+      marks: 20,
+      submitted: 52,
+      total: 58,
+      latePolicy: '10% deduction per day',
+      instructions: 'Submit Python / C++ source code with time complexity analysis PDF.'
+    },
+    {
+      id: 'ASN-302-1',
+      subject: 'MCAN302',
+      title: 'CNN Classifier for Image Recognition',
+      type: 'Lab Project',
+      due: '30 Nov 2026',
+      marks: 25,
+      submitted: 46,
+      total: 58,
+      latePolicy: 'No submissions accepted after deadline',
+      instructions: 'Train model on Fashion-MNIST with accuracy > 88% and submit notebook.'
+    },
+    {
+      id: 'ASN-303-1',
+      subject: 'MCAN303',
+      title: 'Kubernetes Cluster High-Availability Architecture',
+      type: 'Architecture Report',
+      due: '05 Dec 2026',
+      marks: 20,
+      submitted: 38,
+      total: 58,
+      latePolicy: 'Grace period 24 hours',
+      instructions: 'Document multi-region AWS EKS deployment with auto-scaling metrics.'
+    }
+  ]);
+
+  // Quizzes List
+  const [quizzes, setQuizzes] = useState([
+    {
+      id: 'QZ-301',
+      subject: 'MCAN301',
+      title: 'MCAN301 Mid-Term DSA MCQ Assessment',
+      questionsCount: 20,
+      timeLimit: '30 mins',
+      status: 'Published', // 'Draft' | 'Published' | 'Completed'
+      attempts: 54,
+      avgScore: '86.4%'
+    },
+    {
+      id: 'QZ-302',
+      subject: 'MCAN302',
+      title: 'Supervised Learning & Loss Functions Quick Check',
+      questionsCount: 15,
+      timeLimit: '20 mins',
+      status: 'Published',
+      attempts: 50,
+      avgScore: '91.0%'
+    },
+    {
+      id: 'QZ-303',
+      subject: 'MCAN303',
+      title: 'Cloud Virtualization & Containerization Quiz',
+      questionsCount: 25,
+      timeLimit: '40 mins',
+      status: 'Draft',
+      attempts: 0,
+      avgScore: '—'
+    }
+  ]);
+
+  // Gradebook Ledger State (one row per student with Internals, Assignments, Quizzes, Midterm, Weighted Total)
+  const [gradebook, setGradebook] = useState([
+    { id: 'ST1001', roll: '18771025001', name: 'Rahul Sharma', dept: 'MCA', internal: 18, assignment: 19, quiz: 18, midterm: 36, total: 91, locked: false },
+    { id: 'ST1002', roll: '18771025002', name: 'Priya Singh', dept: 'MCA', internal: 19, assignment: 20, quiz: 19, midterm: 37, total: 95, locked: false },
+    { id: 'ST1003', roll: '18771025003', name: 'Amit Roy', dept: 'CSE', internal: 14, assignment: 15, quiz: 14, midterm: 28, total: 71, locked: false },
+    { id: 'ST1004', roll: '18771025004', name: 'Sneha Patel', dept: 'IT', internal: 17, assignment: 18, quiz: 16, midterm: 32, total: 83, locked: false },
+    { id: 'ST1005', roll: '18771025005', name: 'Vikram Das', dept: 'MCA', internal: 12, assignment: 13, quiz: 12, midterm: 26, total: 63, locked: false },
+    { id: 'ST1006', roll: '18771025006', name: 'Ananya Bose', dept: 'CSE', internal: 20, assignment: 19, quiz: 20, midterm: 38, total: 97, locked: false },
+    { id: 'ST1007', roll: '18771025007', name: 'Rohan Mehra', dept: 'IT', internal: 10, assignment: 11, quiz: 12, midterm: 22, total: 55, locked: false }
+  ]);
+
+  // New Assignment Form State
+  const [newAssignment, setNewAssignment] = useState({
+    subject: 'MCAN301',
+    title: '',
+    type: 'Problem Set',
+    due: '10 Dec 2026',
+    marks: 20,
+    latePolicy: '10% deduction per day',
+    instructions: ''
+  });
+
+  // New Quiz Form State
+  const [newQuiz, setNewQuiz] = useState({
+    subject: 'MCAN301',
+    title: '',
+    questionsCount: 15,
+    timeLimit: '25 mins'
+  });
+
+  // Handle Gradebook Mark Input Changes
+  const handleGradebookChange = (studentId, field, value) => {
+    const val = Number(value) || 0;
+    setGradebook(prev => prev.map(row => {
+      if (row.id === studentId) {
+        const updated = { ...row, [field]: val };
+        updated.total = Math.min(100, updated.internal + updated.assignment + updated.quiz + updated.midterm);
+        return updated;
+      }
+      return row;
+    }));
+  };
+
+  // Save Gradebook and auto-recalculate Academic 40% into Potentiality Index!
+  const handleSaveGradebook = () => {
+    setStudents(prev => prev.map(st => {
+      const g = gradebook.find(item => item.id === st.id);
+      if (g) {
+        const newAcad = g.total;
+        const newTotal = parseFloat((newAcad * 0.40 + st.iot * 0.30 + st.eval * 0.30).toFixed(1));
+        const newStatus = newTotal >= 80 ? 'High' : newTotal >= 65 ? 'Moderate' : 'Needs Improvement';
+        return {
+          ...st,
+          acad: newAcad,
+          total: newTotal,
+          status: newStatus
+        };
+      }
+      return st;
+    }));
+    setBulkActionSuccess('Gradebook saved. All scores auto-recalculated into Academic (40%) Potentiality.');
+    confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
+    setTimeout(() => setBulkActionSuccess(''), 3500);
+  };
+
+  // End and Auto-Grade Quiz Handler
+  const handleEndQuiz = (quizId) => {
+    setQuizzes(prev => prev.map(q => {
+      if (q.id === quizId) {
+        return { ...q, status: 'Completed', avgScore: '89.2%' };
+      }
+      return q;
+    }));
+    setBulkActionSuccess(`Quiz ${quizId} ended. 58 student submissions auto-graded.`);
+    setTimeout(() => setBulkActionSuccess(''), 3500);
+  };
+
   // Bulk Selection Handlers
   const handleSelectAll = (e) => {
     if (e.target.checked) {
@@ -252,24 +470,6 @@ export default function FacultyDashboard() {
     setBulkActionSuccess(`Student ${newStudent.name} enrolled successfully.`);
     setTimeout(() => setBulkActionSuccess(''), 3500);
   };
-
-  // Dynamic KPI Counts
-  const totalEnrolled = actingRole === 'mentor'
-    ? students.filter(s => s.isMyMentee).length
-    : students.length;
-
-  const avgScore = (
-    (actingRole === 'mentor' ? students.filter(s => s.isMyMentee) : students)
-      .reduce((acc, curr) => acc + parseFloat(curr.total), 0) / (totalEnrolled || 1)
-  ).toFixed(1);
-
-  const shortageCount = (
-    actingRole === 'mentor' ? students.filter(s => s.isMyMentee) : students
-  ).filter(s => s.attendance < 75).length;
-
-  const evaluationsCompletedCount = (
-    actingRole === 'mentor' ? students.filter(s => s.isMyMentee) : students
-  ).filter(s => s.eval > 0).length;
 
   return (
     <div className="app-shell" style={{ backgroundColor: 'var(--bg-app)' }}>
@@ -531,7 +731,7 @@ export default function FacultyDashboard() {
             </div>
           )}
 
-          {/* Active Persona Banner */}
+          {/* Active Persona Banner (Fixed count to match totalEnrolled dynamically) */}
           <div style={{
             padding: '12px 18px',
             borderRadius: '14px',
@@ -558,7 +758,7 @@ export default function FacultyDashboard() {
               </div>
             </div>
             <span style={{ fontSize: '0.74rem', fontWeight: '700', color: actingRole === 'faculty' ? '#4f46e5' : '#047857' }}>
-              {actingRole === 'faculty' ? 'Showing All Department Classes' : 'Showing 22 Assigned Mentees'}
+              {actingRole === 'faculty' ? 'Showing All Department Classes' : `Showing ${totalEnrolled} Assigned Mentees`}
             </span>
           </div>
 
@@ -910,55 +1110,528 @@ export default function FacultyDashboard() {
             </div>
           )}
 
-          {/* ACADEMICS VIEW */}
+          {/* ===================== ACADEMICS VIEW (ROLE SEPARATED) ===================== */}
           {activeTab === 'academics' && (
             <div className="butter-card" style={{ padding: '28px', borderRadius: '18px', marginBottom: '32px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+              
+              {/* If Acting as MENTOR: Read-Only Mentee Academic Oversight */}
+              {actingRole === 'mentor' ? (
                 <div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4f46e5', fontSize: '0.8rem', fontWeight: '700', marginBottom: '4px' }}>
-                    <BookOpen size={16} />
-                    <span>Academic Ledger &amp; Internal Examinations</span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+                    <div>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#10b981', fontSize: '0.8rem', fontWeight: '700', marginBottom: '4px' }}>
+                        <Eye size={16} />
+                        <span>Mentee Academic Oversight • View Only</span>
+                      </div>
+                      <h3 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                        Mentee Subject Grades &amp; Academic Standing
+                      </h3>
+                      <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', margin: '4px 0 0' }}>
+                        Mentors have read-only visibility into mentee marks and missing submissions. Grade entry and exam locking remain reserved for subject faculty and HOD.
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => handleSelectTab('mentorship')}
+                      className="butter-btn butter-btn-secondary"
+                      style={{ padding: '8px 16px', fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <UserCheck size={14} color="#10b981" />
+                      <span>Open Mentorship Counseling</span>
+                    </button>
                   </div>
-                  <h3 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-                    Subject Allocation, Marks Entry &amp; Attendance Registry
-                  </h3>
+
+                  {/* Mentee Academic Overview Table */}
+                  <div style={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
+                      <thead>
+                        <tr style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-subtle)', fontSize: '0.76rem', textTransform: 'uppercase' }}>
+                          <th style={{ padding: '12px 14px' }}>Mentee Student</th>
+                          <th style={{ padding: '12px 14px' }}>MCAN301 (Algo)</th>
+                          <th style={{ padding: '12px 14px' }}>MCAN302 (ML)</th>
+                          <th style={{ padding: '12px 14px' }}>MCAN303 (Cloud)</th>
+                          <th style={{ padding: '12px 14px' }}>Academic Score</th>
+                          <th style={{ padding: '12px 14px' }}>Attendance</th>
+                          <th style={{ padding: '12px 14px' }}>Pending Tasks</th>
+                          <th style={{ padding: '12px 14px', textAlign: 'right' }}>Counseling</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {students.filter(s => s.isMyMentee).map(m => (
+                          <tr key={m.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                            <td style={{ padding: '14px' }}>
+                              <strong style={{ color: 'var(--text-main)', display: 'block' }}>{m.name}</strong>
+                              <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>{m.roll} • {m.dept}</small>
+                            </td>
+                            <td style={{ padding: '14px', fontWeight: '600', color: 'var(--text-main)' }}>88%</td>
+                            <td style={{ padding: '14px', fontWeight: '600', color: 'var(--text-main)' }}>92%</td>
+                            <td style={{ padding: '14px', fontWeight: '600', color: 'var(--text-main)' }}>84%</td>
+                            <td style={{ padding: '14px', fontWeight: '800', color: '#4f46e5' }}>{m.acad}%</td>
+                            <td style={{ padding: '14px' }}>
+                              <span style={{ fontWeight: '700', color: m.attendance < 75 ? '#f43f5e' : '#10b981' }}>
+                                {m.attendance}%
+                              </span>
+                              {m.attendance < 75 && (
+                                <span style={{ marginLeft: '6px', fontSize: '0.66rem', fontWeight: '700', padding: '1px 5px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#f43f5e' }}>
+                                  Shortage
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ padding: '14px', fontSize: '0.8rem', color: m.attendance < 75 ? '#f43f5e' : 'var(--text-muted)' }}>
+                              {m.attendance < 75 ? '⚠️ 1 missing assignment' : '✓ All caught up'}
+                            </td>
+                            <td style={{ padding: '14px', textAlign: 'right' }}>
+                              <button
+                                onClick={() => handleSelectTab('mentorship')}
+                                className="butter-btn butter-btn-secondary"
+                                style={{ padding: '5px 10px', fontSize: '0.78rem', cursor: 'pointer' }}
+                              >
+                                Log Meeting
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-
-                <button
-                  onClick={() => setUploadMarksModalOpen(true)}
-                  className="butter-btn butter-btn-primary hover-lift"
-                  style={{ padding: '8px 16px', fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Upload size={14} />
-                  <span>Upload Subject Marks</span>
-                </button>
-              </div>
-
-              {/* Subject Cards Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px', marginBottom: '24px' }}>
-                {[
-                  { code: 'MCAN301', name: 'Advanced Algorithms & DSA', classes: 21, students: 58, avgMarks: '84.2%', locked: false },
-                  { code: 'MCAN302', name: 'Machine Learning & Neural Nets', classes: 21, students: 58, avgMarks: '88.6%', locked: false },
-                  { code: 'MCAN303', name: 'Cloud Computing Architecture', classes: 20, students: 58, avgMarks: '81.4%', locked: true }
-                ].map((c, i) => (
-                  <div key={i} style={{ padding: '18px', borderRadius: '14px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.72rem' }}>{c.code}</span>
-                      <span style={{ fontSize: '0.72rem', color: c.locked ? '#10b981' : '#f59e0b', fontWeight: '700' }}>
-                        {c.locked ? '🔒 Locked by HOD' : '✏️ Edits Open'}
-                      </span>
+              ) : (
+                /* If Acting as FACULTY: Full Interactive Academics Suite */
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                    <div>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4f46e5', fontSize: '0.8rem', fontWeight: '700', marginBottom: '4px' }}>
+                        <BookOpen size={16} />
+                        <span>Academic Management Hub • Teaching Faculty Mode</span>
+                      </div>
+                      <h3 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
+                        Subjects, Assignments, Quizzes &amp; Gradebook
+                      </h3>
                     </div>
-                    <strong style={{ fontSize: '1rem', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>{c.name}</strong>
-                    <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem', display: 'block', marginBottom: '12px' }}>
-                      {c.students} Enrolled • {c.classes} Lectures Held
-                    </small>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid var(--border-subtle)', fontSize: '0.8rem' }}>
-                      <span style={{ color: 'var(--text-subtle)' }}>Batch Avg: <strong>{c.avgMarks}</strong></span>
-                      <button style={{ background: 'none', border: 'none', color: '#4f46e5', fontWeight: '600', cursor: 'pointer' }}>Enter Marks →</button>
+
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        onClick={() => setCreateAssignmentModalOpen(true)}
+                        className="butter-btn butter-btn-secondary hover-lift"
+                        style={{ padding: '7px 14px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <Plus size={14} color="#4f46e5" />
+                        <span>Create Assignment</span>
+                      </button>
+
+                      <button
+                        onClick={() => setCreateQuizModalOpen(true)}
+                        className="butter-btn butter-btn-secondary hover-lift"
+                        style={{ padding: '7px 14px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <HelpCircle size={14} color="#0891b2" />
+                        <span>Create Quiz</span>
+                      </button>
+
+                      <button
+                        onClick={() => setUploadMarksModalOpen(true)}
+                        className="butter-btn butter-btn-primary hover-lift"
+                        style={{ padding: '7px 14px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <Upload size={14} />
+                        <span>Bulk Import Marks</span>
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
+
+                  {/* Academics Internal Sub-Tab Navigation */}
+                  <div style={{ display: 'flex', gap: '6px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', marginBottom: '22px', flexWrap: 'wrap' }}>
+                    {[
+                      { key: 'subjects', label: 'Subjects Overview', icon: BookOpen },
+                      { key: 'assignments', label: 'Assignments', count: assignments.length, icon: CheckSquare },
+                      { key: 'quizzes', label: 'Quizzes & MCQs', count: quizzes.length, icon: HelpCircle },
+                      { key: 'gradebook', label: 'Gradebook Ledger', icon: Sliders }
+                    ].map(tab => {
+                      const Icon = tab.icon;
+                      const isActive = academicSubTab === tab.key;
+                      return (
+                        <button
+                          key={tab.key}
+                          onClick={() => setAcademicSubTab(tab.key)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '8px 16px',
+                            borderRadius: '10px',
+                            border: 'none',
+                            background: isActive ? '#4f46e5' : 'transparent',
+                            color: isActive ? '#ffffff' : 'var(--text-muted)',
+                            fontWeight: '700',
+                            fontSize: '0.84rem',
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease'
+                          }}
+                        >
+                          <Icon size={15} />
+                          <span>{tab.label}</span>
+                          {tab.count !== undefined && (
+                            <span style={{
+                              fontSize: '0.7rem',
+                              padding: '1px 6px',
+                              borderRadius: '10px',
+                              background: isActive ? 'rgba(255,255,255,0.25)' : 'var(--bg-surface)',
+                              color: isActive ? '#ffffff' : 'var(--text-main)'
+                            }}>
+                              {tab.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* SUB-TAB 1: SUBJECTS OVERVIEW */}
+                  {academicSubTab === 'subjects' && (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
+                      {academicSubjects.map((c, i) => (
+                        <div key={i} style={{ padding: '20px', borderRadius: '14px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                              <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.72rem' }}>{c.code}</span>
+                              <span style={{ fontSize: '0.72rem', color: c.locked ? '#10b981' : '#f59e0b', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                {c.locked ? <><Lock size={12} /> Locked by HOD</> : <><Unlock size={12} /> Edits Open</>}
+                              </span>
+                            </div>
+                            <strong style={{ fontSize: '1.05rem', color: 'var(--text-main)', display: 'block', marginBottom: '6px' }}>{c.name}</strong>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: '0 0 12px' }}>
+                              {c.students} Enrolled • {c.classes} Lectures Held • Batch Avg: <strong>{c.avgMarks}</strong>
+                            </p>
+
+                            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+                              <span style={{ fontSize: '0.74rem', padding: '3px 8px', borderRadius: '6px', background: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5', fontWeight: '600' }}>
+                                📑 {c.assignmentsCount} Assignments
+                              </span>
+                              <span style={{ fontSize: '0.74rem', padding: '3px 8px', borderRadius: '6px', background: 'rgba(8, 145, 178, 0.1)', color: '#0891b2', fontWeight: '600' }}>
+                                ❓ {c.quizzesCount} Quizzes
+                              </span>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)', fontSize: '0.82rem' }}>
+                            <button
+                              onClick={() => { setAcademicSubTab('assignments'); setAcademicSubjectFilter(c.code); }}
+                              style={{ background: 'none', border: 'none', color: '#4f46e5', fontWeight: '600', cursor: 'pointer' }}
+                            >
+                              Assignments →
+                            </button>
+                            <button
+                              onClick={() => setAcademicSubTab('gradebook')}
+                              style={{ background: 'none', border: 'none', color: '#0891b2', fontWeight: '600', cursor: 'pointer' }}
+                            >
+                              Open Gradebook →
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 2: ASSIGNMENTS MANAGEMENT */}
+                  {academicSubTab === 'assignments' && (
+                    <div>
+                      {/* Filter Bar */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-subtle)', fontWeight: '600' }}>Filter Subject:</span>
+                          <select
+                            value={academicSubjectFilter}
+                            onChange={(e) => setAcademicSubjectFilter(e.target.value)}
+                            style={{
+                              background: 'var(--bg-surface)',
+                              color: 'var(--text-main)',
+                              border: '1px solid var(--border-subtle)',
+                              borderRadius: '8px',
+                              padding: '5px 12px',
+                              fontSize: '0.82rem',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            <option value="ALL">All Subjects</option>
+                            <option value="MCAN301">MCAN301 (DSA)</option>
+                            <option value="MCAN302">MCAN302 (ML)</option>
+                            <option value="MCAN303">MCAN303 (Cloud)</option>
+                          </select>
+                        </div>
+
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-subtle)' }}>
+                          Showing {assignments.filter(a => academicSubjectFilter === 'ALL' || a.subject === academicSubjectFilter).length} assignments
+                        </span>
+                      </div>
+
+                      {/* Assignments Cards List */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                        {assignments
+                          .filter(a => academicSubjectFilter === 'ALL' || a.subject === academicSubjectFilter)
+                          .map((asn) => {
+                            const pendingCount = asn.total - asn.submitted;
+                            return (
+                              <div
+                                key={asn.id}
+                                style={{
+                                  padding: '18px 22px',
+                                  borderRadius: '14px',
+                                  background: 'var(--bg-surface)',
+                                  border: '1px solid var(--border-subtle)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  flexWrap: 'wrap',
+                                  gap: '16px'
+                                }}
+                              >
+                                <div style={{ flex: '1 1 340px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                                    <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.7rem' }}>
+                                      {asn.subject}
+                                    </span>
+                                    <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '600' }}>
+                                      {asn.type} • Max Marks: {asn.marks}
+                                    </span>
+                                  </div>
+                                  <strong style={{ fontSize: '1rem', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>
+                                    {asn.title}
+                                  </strong>
+                                  <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: '0 0 6px', lineHeight: 1.4 }}>
+                                    {asn.instructions}
+                                  </p>
+                                  <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>
+                                    Due Date: <strong>{asn.due}</strong> • Policy: {asn.latePolicy}
+                                  </small>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                                  <div style={{ textAlign: 'right' }}>
+                                    <span style={{ fontSize: '0.82rem', fontWeight: '700', color: pendingCount > 0 ? '#f59e0b' : '#10b981' }}>
+                                      {asn.submitted} / {asn.total} Submitted
+                                    </span>
+                                    <div className="butter-progress" style={{ width: '130px', height: '6px', marginTop: '4px' }}>
+                                      <div className="butter-progress-bar" style={{ width: `${(asn.submitted / asn.total) * 100}%` }}></div>
+                                    </div>
+                                  </div>
+
+                                  <div style={{ display: 'flex', gap: '6px' }}>
+                                    {pendingCount > 0 && (
+                                      <button
+                                        onClick={() => {
+                                          setBulkActionSuccess(`Reminder notification dispatched to ${pendingCount} unsubmitted students.`);
+                                          setTimeout(() => setBulkActionSuccess(''), 3500);
+                                        }}
+                                        className="butter-btn butter-btn-secondary"
+                                        style={{ padding: '6px 12px', fontSize: '0.76rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                      >
+                                        <Send size={12} color="#f59e0b" />
+                                        <span>Remind ({pendingCount})</span>
+                                      </button>
+                                    )}
+
+                                    <button
+                                      onClick={() => setActiveReviewAssignment(asn)}
+                                      className="butter-btn butter-btn-primary hover-lift"
+                                      style={{ padding: '6px 12px', fontSize: '0.76rem', cursor: 'pointer' }}
+                                    >
+                                      Enter Marks
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 3: QUIZZES MANAGEMENT */}
+                  {academicSubTab === 'quizzes' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                      {quizzes.map((qz) => (
+                        <div
+                          key={qz.id}
+                          style={{
+                            padding: '18px 22px',
+                            borderRadius: '14px',
+                            background: 'var(--bg-surface)',
+                            border: '1px solid var(--border-subtle)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            flexWrap: 'wrap',
+                            gap: '14px'
+                          }}
+                        >
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                              <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.7rem' }}>
+                                {qz.subject}
+                              </span>
+                              <span style={{
+                                fontSize: '0.68rem',
+                                fontWeight: '700',
+                                padding: '2px 8px',
+                                borderRadius: '4px',
+                                background: qz.status === 'Published' ? 'rgba(16, 185, 129, 0.15)' : qz.status === 'Completed' ? 'rgba(79, 70, 229, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                                color: qz.status === 'Published' ? '#10b981' : qz.status === 'Completed' ? '#4f46e5' : '#f59e0b'
+                              }}>
+                                {qz.status}
+                              </span>
+                              <span style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>
+                                <Clock size={12} style={{ display: 'inline', marginRight: '3px' }} />
+                                {qz.timeLimit}
+                              </span>
+                            </div>
+
+                            <strong style={{ fontSize: '1rem', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>
+                              {qz.title}
+                            </strong>
+                            <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                              {qz.questionsCount} Multiple Choice Questions • {qz.attempts} Student Attempts • Batch Average: <strong>{qz.avgScore}</strong>
+                            </small>
+                          </div>
+
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            {qz.status === 'Published' && (
+                              <button
+                                onClick={() => handleEndQuiz(qz.id)}
+                                className="butter-btn butter-btn-secondary"
+                                style={{ padding: '6px 14px', fontSize: '0.78rem', cursor: 'pointer' }}
+                              >
+                                End &amp; Auto-Grade
+                              </button>
+                            )}
+
+                            <button
+                              onClick={() => {
+                                setBulkActionSuccess(`Scoreboard for ${qz.title} exported.`);
+                                setTimeout(() => setBulkActionSuccess(''), 3500);
+                              }}
+                              className="butter-btn butter-btn-secondary"
+                              style={{ padding: '6px 14px', fontSize: '0.78rem', cursor: 'pointer' }}
+                            >
+                              View Scoreboard
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 4: GRADEBOOK LEDGER WITH POTENTIALITY AUTO-RECALCULATION */}
+                  {academicSubTab === 'gradebook' && (
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+                        <div>
+                          <strong style={{ fontSize: '0.96rem', color: 'var(--text-main)', display: 'block' }}>
+                            Comprehensive Student Academic Gradebook
+                          </strong>
+                          <small style={{ color: 'var(--text-subtle)' }}>
+                            Edit component scores below. Clicking <strong>Save Grades</strong> recalculates each student&apos;s Academic (40%) and Total Potentiality score.
+                          </small>
+                        </div>
+
+                        <button
+                          onClick={handleSaveGradebook}
+                          className="butter-btn butter-btn-primary hover-lift"
+                          style={{ padding: '8px 18px', fontSize: '0.84rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <Check size={16} />
+                          <span>Save &amp; Auto-Sync Potentiality</span>
+                        </button>
+                      </div>
+
+                      {/* Gradebook Table */}
+                      <div style={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.86rem' }}>
+                          <thead>
+                            <tr style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-subtle)', fontSize: '0.76rem', textTransform: 'uppercase' }}>
+                              <th style={{ padding: '12px 14px' }}>Student</th>
+                              <th style={{ padding: '12px 14px' }}>Internals (20)</th>
+                              <th style={{ padding: '12px 14px' }}>Assignments (20)</th>
+                              <th style={{ padding: '12px 14px' }}>Quizzes (20)</th>
+                              <th style={{ padding: '12px 14px' }}>Midterm (40)</th>
+                              <th style={{ padding: '12px 14px' }}>Total (100)</th>
+                              <th style={{ padding: '12px 14px' }}>Potentiality Impact (40%)</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {gradebook.map((row) => (
+                              <tr key={row.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                                <td style={{ padding: '12px 14px' }}>
+                                  <strong style={{ color: 'var(--text-main)', display: 'block' }}>{row.name}</strong>
+                                  <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem' }}>{row.roll} • {row.dept}</small>
+                                </td>
+
+                                {/* Editable Inputs */}
+                                <td style={{ padding: '10px 14px' }}>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="20"
+                                    value={row.internal}
+                                    onChange={(e) => handleGradebookChange(row.id, 'internal', e.target.value)}
+                                    style={{ width: '60px', padding: '4px 8px', borderRadius: '6px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                                  />
+                                </td>
+
+                                <td style={{ padding: '10px 14px' }}>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="20"
+                                    value={row.assignment}
+                                    onChange={(e) => handleGradebookChange(row.id, 'assignment', e.target.value)}
+                                    style={{ width: '60px', padding: '4px 8px', borderRadius: '6px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                                  />
+                                </td>
+
+                                <td style={{ padding: '10px 14px' }}>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="20"
+                                    value={row.quiz}
+                                    onChange={(e) => handleGradebookChange(row.id, 'quiz', e.target.value)}
+                                    style={{ width: '60px', padding: '4px 8px', borderRadius: '6px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                                  />
+                                </td>
+
+                                <td style={{ padding: '10px 14px' }}>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="40"
+                                    value={row.midterm}
+                                    onChange={(e) => handleGradebookChange(row.id, 'midterm', e.target.value)}
+                                    style={{ width: '60px', padding: '4px 8px', borderRadius: '6px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                                  />
+                                </td>
+
+                                <td style={{ padding: '12px 14px' }}>
+                                  <strong style={{ fontSize: '1rem', color: row.total >= 80 ? '#10b981' : row.total >= 60 ? '#f59e0b' : '#f43f5e' }}>
+                                    {row.total}%
+                                  </strong>
+                                </td>
+
+                                <td style={{ padding: '12px 14px' }}>
+                                  <span style={{ fontWeight: '700', color: '#4f46e5' }}>
+                                    +{(row.total * 0.40).toFixed(1)} pts
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+              )}
+
             </div>
           )}
 
@@ -975,7 +1648,7 @@ export default function FacultyDashboard() {
                     Mentor-Mentee Counseling &amp; Action Plans
                   </h3>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', margin: '4px 0 0' }}>
-                    Directly overseeing 22 students in MCA Batch 2024–2026.
+                    Directly overseeing {totalEnrolled} assigned students in MCA Batch 2024–2026.
                   </p>
                 </div>
               </div>
@@ -1353,6 +2026,241 @@ export default function FacultyDashboard() {
         </div>
       )}
 
+      {/* ===================== CREATE ASSIGNMENT MODAL ===================== */}
+      {createAssignmentModalOpen && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 120, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div onClick={() => setCreateAssignmentModalOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' }} />
+          <div style={{ position: 'relative', width: '520px', maxWidth: '92vw', background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)', padding: '24px', zIndex: 121 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Plus size={18} color="#4f46e5" />
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>Create New Assignment</h3>
+              </div>
+              <button onClick={() => setCreateAssignmentModalOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={18} /></button>
+            </div>
+
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              if (!newAssignment.title) return;
+              const created = {
+                id: `ASN-${Date.now()}`,
+                ...newAssignment,
+                submitted: 0,
+                total: 58
+              };
+              setAssignments([created, ...assignments]);
+              setCreateAssignmentModalOpen(false);
+              setBulkActionSuccess(`Assignment "${newAssignment.title}" published to student portal.`);
+              setTimeout(() => setBulkActionSuccess(''), 3500);
+            }} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Assignment Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Minimax Algorithm & Alpha-Beta Pruning Implementation"
+                  value={newAssignment.title}
+                  onChange={(e) => setNewAssignment({ ...newAssignment, title: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Course</label>
+                  <select
+                    value={newAssignment.subject}
+                    onChange={(e) => setNewAssignment({ ...newAssignment, subject: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                  >
+                    <option value="MCAN301">MCAN301 - Algorithms</option>
+                    <option value="MCAN302">MCAN302 - Machine Learning</option>
+                    <option value="MCAN303">MCAN303 - Cloud Architecture</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Total Marks</label>
+                  <input
+                    type="number"
+                    value={newAssignment.marks}
+                    onChange={(e) => setNewAssignment({ ...newAssignment, marks: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Instructions / Problem Statement</label>
+                <textarea
+                  rows="3"
+                  placeholder="Enter detailed guidelines..."
+                  value={newAssignment.instructions}
+                  onChange={(e) => setNewAssignment({ ...newAssignment, instructions: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem', resize: 'vertical' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                <button type="button" onClick={() => setCreateAssignmentModalOpen(false)} className="butter-btn butter-btn-secondary" style={{ flex: 1, padding: '8px' }}>Cancel</button>
+                <button type="submit" className="butter-btn butter-btn-primary" style={{ flex: 2, padding: '8px' }}>Publish Assignment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== CREATE QUIZ MODAL ===================== */}
+      {createQuizModalOpen && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 120, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div onClick={() => setCreateQuizModalOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' }} />
+          <div style={{ position: 'relative', width: '480px', maxWidth: '92vw', background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)', padding: '24px', zIndex: 121 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <HelpCircle size={18} color="#0891b2" />
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>Create Multiple-Choice Quiz</h3>
+              </div>
+              <button onClick={() => setCreateQuizModalOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={18} /></button>
+            </div>
+
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              if (!newQuiz.title) return;
+              const created = {
+                id: `QZ-${Date.now()}`,
+                ...newQuiz,
+                status: 'Published',
+                attempts: 0,
+                avgScore: '—'
+              };
+              setQuizzes([created, ...quizzes]);
+              setCreateQuizModalOpen(false);
+              setBulkActionSuccess(`Quiz "${newQuiz.title}" published live.`);
+              setTimeout(() => setBulkActionSuccess(''), 3500);
+            }} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Quiz Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Heuristic Search Strategies Quiz"
+                  value={newQuiz.title}
+                  onChange={(e) => setNewQuiz({ ...newQuiz, title: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Questions</label>
+                  <input
+                    type="number"
+                    value={newQuiz.questionsCount}
+                    onChange={(e) => setNewQuiz({ ...newQuiz, questionsCount: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Time Limit</label>
+                  <input
+                    type="text"
+                    value={newQuiz.timeLimit}
+                    onChange={(e) => setNewQuiz({ ...newQuiz, timeLimit: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                <button type="button" onClick={() => setCreateQuizModalOpen(false)} className="butter-btn butter-btn-secondary" style={{ flex: 1, padding: '8px' }}>Cancel</button>
+                <button type="submit" className="butter-btn butter-btn-primary" style={{ flex: 2, padding: '8px' }}>Publish Quiz</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== REVIEW ASSIGNMENT SUBMISSIONS MODAL ===================== */}
+      {activeReviewAssignment && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 120, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div onClick={() => setActiveReviewAssignment(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' }} />
+          <div style={{ position: 'relative', width: '640px', maxWidth: '92vw', background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-subtle)', boxShadow: 'var(--card-shadow)', padding: '24px', zIndex: 121, maxHeight: '85vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <div>
+                <span className="butter-badge butter-badge-indigo" style={{ fontSize: '0.7rem' }}>{activeReviewAssignment.subject}</span>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--text-main)', margin: '4px 0 0' }}>
+                  {activeReviewAssignment.title}
+                </h3>
+              </div>
+              <button onClick={() => setActiveReviewAssignment(null)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={18} /></button>
+            </div>
+
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
+              Review student submissions, enter marks (Max: {activeReviewAssignment.marks}), and save to gradebook.
+            </p>
+
+            <div style={{ overflowX: 'auto', borderRadius: '10px', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                <thead>
+                  <tr style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-subtle)', fontSize: '0.74rem' }}>
+                    <th style={{ padding: '10px 12px' }}>Student</th>
+                    <th style={{ padding: '10px 12px' }}>Status</th>
+                    <th style={{ padding: '10px 12px' }}>Marks ({activeReviewAssignment.marks})</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.slice(0, 5).map((s, idx) => (
+                    <tr key={s.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <td style={{ padding: '10px 12px' }}>
+                        <strong style={{ color: 'var(--text-main)' }}>{s.name}</strong>
+                        <small style={{ color: 'var(--text-subtle)', display: 'block' }}>{s.roll}</small>
+                      </td>
+                      <td style={{ padding: '10px 12px' }}>
+                        <span style={{ fontSize: '0.72rem', color: idx === 4 ? '#f43f5e' : '#10b981', fontWeight: '700' }}>
+                          {idx === 4 ? 'Missing' : 'Submitted (PDF)'}
+                        </span>
+                      </td>
+                      <td style={{ padding: '10px 12px' }}>
+                        <input
+                          type="number"
+                          defaultValue={idx === 4 ? 0 : 18}
+                          min="0"
+                          max={activeReviewAssignment.marks}
+                          style={{ width: '60px', padding: '4px 8px', borderRadius: '6px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)' }}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <button
+                onClick={() => {
+                  setBulkActionSuccess('Reminder email dispatched to unsubmitted students.');
+                  setTimeout(() => setBulkActionSuccess(''), 3500);
+                }}
+                className="butter-btn butter-btn-secondary"
+                style={{ padding: '8px 14px', fontSize: '0.8rem' }}
+              >
+                Send Reminder to Missing
+              </button>
+              <button
+                onClick={() => {
+                  setActiveReviewAssignment(null);
+                  setBulkActionSuccess('Assignment marks saved into Gradebook.');
+                  setTimeout(() => setBulkActionSuccess(''), 3500);
+                }}
+                className="butter-btn butter-btn-primary"
+                style={{ padding: '8px 18px', fontSize: '0.8rem' }}
+              >
+                Save Marks
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ===================== ADD STUDENT MODAL ===================== */}
       {addStudentModalOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 120, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1450,9 +2358,9 @@ export default function FacultyDashboard() {
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>Assessment Type</label>
                   <select style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', color: 'var(--text-main)', fontSize: '0.84rem' }}>
-                    <option>Internal Assessment (40 Marks)</option>
-                    <option>Mid-Term Exam (30 Marks)</option>
-                    <option>Practical Lab Viva (20 Marks)</option>
+                    <option>Internal Assessment (20 Marks)</option>
+                    <option>Mid-Term Exam (40 Marks)</option>
+                    <option>Assignment / Quiz Score (20 Marks)</option>
                   </select>
                 </div>
               </div>
