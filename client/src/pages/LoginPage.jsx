@@ -65,8 +65,7 @@ export default function LoginPage() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '40px 20px',
-      backgroundColor: 'var(--bg-app)'
+      padding: '40px 20px'
     }}>
       
       {/* Ambient background glow */}
@@ -84,11 +83,17 @@ export default function LoginPage() {
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          color: 'var(--text-muted)',
+          padding: '8px 14px',
+          borderRadius: '999px',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-subtle)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          color: 'var(--text-main)',
           textDecoration: 'none',
           fontSize: '0.9rem',
           fontWeight: '600',
-          transition: 'color 0.2s',
+          transition: 'all 0.2s',
           zIndex: 10,
           cursor: 'pointer'
         }}

@@ -270,7 +270,7 @@ export default function StudentDashboard() {
   const potentialityScore = (academicScore * 0.4 + iotScore * 0.3 + facultyScore * 0.3).toFixed(1);
 
   return (
-    <div className="app-shell" style={{ backgroundColor: 'var(--bg-app)' }}>
+    <div className="app-shell">
       
       {/* Background Orbs */}
       <div className="ambient-glow-wrapper">
@@ -290,14 +290,15 @@ export default function StudentDashboard() {
         }}
       />
 
-      <div className="app-main" style={{ backgroundColor: 'var(--bg-surface)' }}>
+      <div className="app-main">
         
         {/* Topbar */}
         <header style={{
           padding: '14px 24px',
           borderBottom: '1px solid var(--border-subtle)',
-          background: isDark ? 'rgba(8, 13, 26, 0.92)' : 'rgba(255, 255, 255, 0.92)',
+          background: isDark ? 'rgba(8, 13, 26, 0.78)' : 'rgba(255, 255, 255, 0.78)',
           backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -344,7 +345,9 @@ export default function StudentDashboard() {
         <div style={{
           padding: '0 24px',
           borderBottom: '1px solid var(--border-subtle)',
-          background: isDark ? 'rgba(8, 13, 26, 0.6)' : 'rgba(255, 255, 255, 0.8)',
+          background: isDark ? 'rgba(8, 13, 26, 0.56)' : 'rgba(255, 255, 255, 0.64)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
           display: 'flex',
           gap: '0',
           overflowX: 'auto'

@@ -25,12 +25,13 @@
   --bg-app-rgb: 255, 255, 255;
   --bg-surface: #f8fafc;
   --bg-surface-secondary: #f1f5f9;
-  --bg-card: #ffffff;
-  --bg-card-hover: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: rgba(255, 255, 255, 0.95);
   --bg-elevated: #ffffff;     
-  --bg-sidebar: #ffffff;
+  --bg-sidebar: rgba(255, 255, 255, 0.82);
   --bg-input: #ffffff;
   --bg-subtle: #f8fafc;
+  --bg-backdrop-veil: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(248, 250, 252, 0.62) 50%, rgba(255, 255, 255, 0.72) 100%);
 
   /* Refined High-Contrast Borders */
   --border-subtle: #e2e8f0;
@@ -59,8 +60,8 @@
 
   /* High-Contrast Professional Typography */
   --text-main: #0f172a;        /* Slate 900 */
-  --text-muted: #475569;       /* Slate 600 */
-  --text-subtle: #64748b;      /* Slate 500 */
+  --text-muted: #334155;       /* Slate 700 */
+  --text-subtle: #475569;      /* Slate 600 */
   --text-light: #94a3b8;       /* Slate 400 */
   --text-bright: #020617;      /* Slate 950 */
   --text-inverse: #ffffff;
@@ -108,21 +109,22 @@
   --bg-app-rgb: 8, 13, 26;
   --bg-surface: #0f172a;
   --bg-surface-secondary: #131d36;
-  --bg-card: rgba(15, 23, 42, 0.85);
-  --bg-card-hover: rgba(22, 33, 62, 0.95);
+  --bg-card: rgba(15, 23, 42, 0.74);
+  --bg-card-hover: rgba(22, 33, 62, 0.86);
   --bg-elevated: #0f172a;     
-  --bg-sidebar: rgba(10, 16, 31, 0.92);
+  --bg-sidebar: rgba(10, 16, 31, 0.78);
   --bg-input: rgba(10, 16, 31, 0.9);
   --bg-subtle: #0f172a;
+  --bg-backdrop-veil: linear-gradient(135deg, rgba(8, 13, 26, 0.42) 0%, rgba(15, 23, 42, 0.34) 55%, rgba(8, 13, 26, 0.48) 100%);
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-mid: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-mid: rgba(255, 255, 255, 0.18);
   --border-hover: rgba(99, 102, 241, 0.45);
   --border-active: #6366f1;
 
   --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
+  --text-muted: #cbd5e1;
+  --text-subtle: #94a3b8;
   --text-light: #475569;
   --text-bright: #ffffff;
   --text-inverse: #080d1a;
@@ -171,6 +173,33 @@ body {
   color: var(--text-main);
   position: relative;
   transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('/bg-gradient.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--bg-backdrop-veil);
+  z-index: 0;
+  pointer-events: none;
+  transition: background var(--transition-normal);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
 }
 
 /* ==========================================================================
@@ -362,6 +391,8 @@ tr.clickable-row {
    ========================================================================== */
 .butter-card {
   background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   box-shadow: var(--shadow-card);
@@ -375,6 +406,7 @@ tr.clickable-row {
 
 .butter-card:hover {
   border-color: var(--border-hover);
+  background: var(--bg-card-hover);
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-4px);
 }
@@ -658,12 +690,14 @@ tr.clickable-row {
   display: flex;
   position: relative;
   z-index: 1;
-  background-color: var(--bg-app);
+  background-color: transparent;
 }
 
 .app-sidebar {
   width: 270px;
-  background: #ffffff;
+  background: var(--bg-sidebar);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-right: 1px solid var(--border-subtle);
   box-shadow: 2px 0 12px rgba(15, 23, 42, 0.03);
   display: flex;
@@ -682,7 +716,7 @@ tr.clickable-row {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-surface);
+  background-color: transparent;
 }
 
 @media (max-width: 960px) {
@@ -719,7 +753,9 @@ h1, h2, h3, h4, .font-display {
 /* Glow Beam Card */
 .glow-beam-card {
   position: relative;
-  background: #ffffff;
+  background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   box-shadow: var(--shadow-card);
@@ -864,7 +900,9 @@ h1, h2, h3, h4, .font-display {
 
 /* FAQ Accordion */
 .faq-accordion-item {
-  background: #ffffff;
+  background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
   margin-bottom: 14px;
@@ -898,7 +936,9 @@ h1, h2, h3, h4, .font-display {
 /* Telemetry Node */
 .telemetry-node {
   padding: 20px;
-  background: #ffffff;
+  background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);

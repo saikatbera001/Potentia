@@ -18,12 +18,9 @@ export default function LogoDemo() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: isDark
-        ? 'linear-gradient(135deg, #0b0f1a 0%, #111827 50%, #0f172a 100%)'
-        : 'linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f0f9ff 100%)',
       color: 'var(--text-main)',
       fontFamily: "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
-      transition: 'background 0.4s ease'
+      transition: 'color 0.4s ease'
     }}>
       <Navbar onOpenRoleModal={() => {}} />
 

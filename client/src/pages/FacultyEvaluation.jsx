@@ -62,7 +62,7 @@ export default function FacultyEvaluation() {
   };
 
   return (
-    <div className="app-shell" style={{ backgroundColor: 'var(--bg-app)' }}>
+    <div className="app-shell">
       
       {/* Background Orbs */}
       <div className="ambient-glow-wrapper">
@@ -72,14 +72,15 @@ export default function FacultyEvaluation() {
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="app-main" style={{ backgroundColor: 'var(--bg-surface)' }}>
+      <div className="app-main">
         
         {/* Topbar */}
         <header style={{
           padding: '14px 24px',
           borderBottom: '1px solid var(--border-subtle)',
-          background: isDark ? 'rgba(8, 13, 26, 0.92)' : 'rgba(255, 255, 255, 0.92)',
+          background: isDark ? 'rgba(8, 13, 26, 0.78)' : 'rgba(255, 255, 255, 0.78)',
           backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',

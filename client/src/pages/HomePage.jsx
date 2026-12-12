@@ -63,7 +63,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', backgroundColor: 'var(--bg-app)', color: 'var(--text-main)', overflowX: 'hidden' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', color: 'var(--text-main)', overflowX: 'hidden' }}>
       
       {/* Ambient background glow orbs (Soft Light Pastels) */}
       <div className="ambient-glow-wrapper">
@@ -539,7 +539,9 @@ export default function HomePage() {
       <footer style={{
         borderTop: '1px solid var(--border-subtle)',
         padding: '40px 20px',
-        background: 'var(--bg-surface)',
+        background: 'var(--bg-card)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
         position: 'relative',
         zIndex: 1
       }}>
