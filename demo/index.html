@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POTENTIA — Interactive 3D System Plan &amp; Live Demo</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-fg: #ffffff;
+      --accent: #7c3aed;
+      --cyan: #0891b2;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    [data-theme="dark"] {
+      --bg: #080d1a;
+      --surface: #0f172a;
+      --card: #131d36;
+      --border: rgba(255, 255, 255, 0.12);
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-fg: #ffffff;
+      --accent: #a78bfa;
+      --cyan: #22d3ee;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .subcard { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .title { font-size: 1.05rem; font-weight: 800; }
+    .subtitle { font-size: 0.78rem; color: var(--muted); }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      font-size: 0.78rem; font-weight: 600; padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.active, .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .kpi-lbl { font-size: 0.75rem; color: var(--muted); }
+    .kpi-val { font-size: 1.05rem; font-weight: 800; margin: 2px 0; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, monospace; }
+    .grid-3d { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .grid-demo { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .grid-roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 960px) {
+      .grid-3d, .grid-demo, .grid-roadmap { grid-template-columns: 1fr; }
+    }
+    .hidden { display: none !important; }
+    canvas { display: block; width: 100%; touch-action: none; }
+    .canvas-wrap {
+      position: relative; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); overflow: hidden; margin-top: 10px;
+    }
+    .canvas-overlay {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .pill {
+      font-size: 0.73rem; padding: 4px 9px; border-radius: 6px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    ul.findings { padding-left: 18px; font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    tr.row-btn { cursor: pointer; }
+    tr.row-btn:hover, tr.row-sel { background: var(--surface); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    select {
+      font-size: 0.78rem; padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--fg); cursor: pointer;
+    }
+    .sliders-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .sliders-2col { grid-template-columns: 1fr; } }
+    .bar-track { height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 99px; }
+    pre {
+      font-size: 0.73rem; font-family: ui-monospace, monospace; color: var(--muted);
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    .task-item:hover { border-color: var(--primary); }
+    .line-through { text-decoration: line-through; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card header">
+      <div class="brand">
+        <div class="logo">P</div>
+        <div>
+          <div class="title">POTENTIA — Interactive 3D Plan &amp; Live Demo</div>
+          <div class="subtitle">Offline Standalone Demo · 40:30:30 Tri-Metric Engine · React 19 + Express 5 + MongoDB + DeepFace</div>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button id="tab-btn-3d" class="btn active" onclick="switchMainTab('3d')">3D Architecture Plan</button>
+        <button id="tab-btn-roadmap" class="btn" onclick="switchMainTab('roadmap')">3-Day Repair Plan</button>
+        <button id="tab-btn-demo" class="btn" onclick="switchMainTab('demo')">Live Interactive Demo</button>
+        <button id="theme-btn" class="btn" onclick="toggleTheme()">Dark Mode</button>
+      </div>
+    </header>
+
+    <!-- KPI Audit Bar -->
+    <section class="kpis">
+      <div class="card">
+        <div class="kpi-lbl">Client Lint &amp; Vite Build</div>
+        <div class="kpi-val" style="color:var(--success)">PASS (0 Errors)</div>
+        <div class="kpi-sub">oxlint 2 warn · dist 540.36 kB</div>
+      </div>
+      <div class="card">
+        <div class="kpi-lbl">MongoDB Schemas Wired</div>
+        <div class="kpi-val" style="color:var(--warning)">1 / 5 Active</div>
+        <div class="kpi-sub">Only User used in routes/auth.js</div>
+      </div>
+      <div class="card">
+        <div class="kpi-lbl">Faculty Dead Sidebar Tabs</div>
+        <div class="kpi-val" style="color:var(--error)">3 Empty Views</div>
+        <div class="kpi-sub">#evaluation · #iot · #reports</div>
+      </div>
+      <div class="card">
+        <div class="kpi-lbl">Security &amp; Route Guards</div>
+        <div class="kpi-val" style="color:var(--error)">5 Critical Gaps</div>
+        <div class="kpi-sub">No auth guards · devOtp leak</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: 3D ARCHITECTURE PLAN -->
+    <section id="panel-3d" class="grid-3d">
+      <div class="card">
+        <div class="header">
+          <div class="nav">
+            <button id="scene-btn-arch" class="btn active" onclick="set3DScene('arch')">3-Tier Digital Twin</button>
+            <button id="scene-btn-cube" class="btn" onclick="set3DScene('cube')">3D Tri-Metric Vector Cube</button>
+          </div>
+          <div class="nav">
+            <button class="btn" onclick="setPresetView('iso')">Iso</button>
+            <button class="btn" onclick="setPresetView('top')">Top</button>
+            <button class="btn" onclick="setPresetView('side')">Layers</button>
+            <button class="btn" onclick="zoom3D(1.15)">+</button>
+            <button class="btn" onclick="zoom3D(0.87)">-</button>
+            <button id="btn-autorotate" class="btn" onclick="toggleAutoRotate()">Auto-Orbit: ON</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas3d" style="height:450px;cursor:grab"></canvas>
+          <div class="canvas-overlay">
+            <span class="pill">Drag to orbit 3D · Scroll to zoom · Click any 3D block to inspect</span>
+            <span class="pill">
+              <span class="dot" style="background:var(--success)"></span> Live
+              <span class="dot" style="background:var(--warning)"></span> Schema/Mock
+              <span class="dot" style="background:var(--error)"></span> Gap/Bug
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--border)">
+            <span class="kpi-lbl" style="font-weight:700;text-transform:uppercase">3D Node Inspector</span>
+            <span id="insp-badge" class="pill mono" style="font-weight:700">LIVE</span>
+          </div>
+          <div>
+            <h2 id="insp-title" style="font-size:1rem;font-weight:800">Express 5 API Gateway (:5000)</h2>
+            <div id="insp-file" class="mono" style="font-size:0.74rem;color:var(--primary);margin-top:2px;word-break:break-all"></div>
+          </div>
+          <p id="insp-desc" style="font-size:0.8rem;color:var(--muted)"></p>
+          <div class="subcard">
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px">Verified Audit Findings</div>
+            <ul id="insp-findings" class="findings"></ul>
+          </div>
+          <div class="subcard">
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:4px">Action in 3-Day Plan</div>
+            <div id="insp-fix" style="font-size:0.78rem;color:var(--muted)"></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px">
+          <div class="kpi-lbl" style="font-weight:700;margin-bottom:6px">Quick Jump Nodes:</div>
+          <div id="quick-node-pills" class="nav"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: 3-DAY REPAIR PLAN -->
+    <section id="panel-roadmap" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card header">
+        <div>
+          <div class="title">3-Day Engineering Execution Plan</div>
+          <div class="subtitle">Track concrete engineering deliverables from current prototype to production MERN + DeepFace system.</div>
+        </div>
+        <div class="nav">
+          <select id="filter-day" onchange="renderRoadmap()">
+            <option value="ALL">All Days (Day 1–3)</option>
+            <option value="Day 1">Day 1: Backend &amp; Security</option>
+            <option value="Day 2">Day 2: Frontend &amp; Missing Tabs</option>
+            <option value="Day 3">Day 3: AI/IoT Sync &amp; Viva Polish</option>
+          </select>
+          <select id="filter-sev" onchange="renderRoadmap()">
+            <option value="ALL">All Priorities</option>
+            <option value="Critical">Critical</option>
+            <option value="Security">Security</option>
+            <option value="UI Bug">UI Bug</option>
+            <option value="Polish">Polish</option>
+          </select>
+          <span id="roadmap-progress-pill" class="pill mono" style="font-weight:700">0 / 0 Done</span>
+        </div>
+      </div>
+      <div id="roadmap-grid" class="grid-roadmap"></div>
+    </section>
+
+    <!-- TAB 3: LIVE INTERACTIVE DEMO -->
+    <section id="panel-demo" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card header">
+        <div>
+          <div class="kpi-lbl" style="color:var(--primary);font-weight:700;text-transform:uppercase">Interactive Offline Sandbox</div>
+          <div class="title">Live Tri-Metric + 5-Pillar Evaluation + DeepFace &amp; IoT Simulator</div>
+        </div>
+        <div class="nav">
+          <button id="demo-role-student" class="btn" onclick="setDemoRole('student')">Student View</button>
+          <button id="demo-role-faculty" class="btn active" onclick="setDemoRole('faculty')">Faculty Evaluator</button>
+          <button id="demo-role-mentor" class="btn" onclick="setDemoRole('mentor')">Mentor Mode</button>
+        </div>
+      </div>
+
+      <div class="grid-demo">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="header" style="margin-bottom:10px">
+              <div style="font-size:0.9rem;font-weight:800">Cohort Roster (Click Student to Evaluate)</div>
+              <span id="demo-roster-count" class="subtitle mono">7 Students</span>
+            </div>
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student</th><th>Dept</th><th>Attend</th><th>Acad (40%)</th><th>IoT (30%)</th><th>Fac (30%)</th><th style="text-align:right">Potentiality</th>
+                  </tr>
+                </thead>
+                <tbody id="demo-roster-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:14px">
+            <div class="header" style="border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div>
+                <div style="font-size:0.92rem;font-weight:800">Evaluating: <span id="eval-student-name" style="color:var(--primary)">Rahul Sharma</span></div>
+                <div id="eval-student-meta" class="subtitle">ST1001 · MCA Sem 3 · Attendance 92%</div>
+              </div>
+              <button class="btn btn-primary" onclick="commitDemoEvaluation()">Save &amp; Sync Roster</button>
+            </div>
+
+            <div class="sliders-2col">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="kpi-lbl" style="font-weight:700;text-transform:uppercase">Academic &amp; IoT Inputs</div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px">
+                    <span>Academic Score (40%)</span><strong id="lbl-acad" class="mono">88%</strong>
+                  </div>
+                  <input id="sl-acad" type="range" min="0" max="100" value="88" oninput="updateDemoCalc()" />
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px">
+                    <span>IoT &amp; Vision Score (30%)</span><strong id="lbl-iot" class="mono">82%</strong>
+                  </div>
+                  <input id="sl-iot" type="range" min="0" max="100" value="82" oninput="updateDemoCalc()" />
+                </div>
+                <div class="subcard" style="font-size:0.75rem">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+                    <span class="subtitle">Unified Category Rule:</span>
+                    <strong id="demo-category-badge">High Potential</strong>
+                  </div>
+                  <div class="subtitle">≥80% High · 65–79.9% Moderate · &lt;65% Needs Improvement</div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;color:var(--muted)">
+                  <span>5-PILLAR RUBRIC (30%)</span>
+                  <span id="lbl-fac-total" class="mono" style="color:var(--fg)">89.3%</span>
+                </div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.75rem"><span>1. Technical Rigor (25%)</span><span id="lbl-r1" class="mono">88%</span></div><input id="sl-r1" type="range" min="0" max="100" value="88" oninput="updateDemoCalc()" /></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.75rem"><span>2. Communication (20%)</span><span id="lbl-r2" class="mono">86%</span></div><input id="sl-r2" type="range" min="0" max="100" value="86" oninput="updateDemoCalc()" /></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.75rem"><span>3. Lab Discipline (20%)</span><span id="lbl-r3" class="mono">92%</span></div><input id="sl-r3" type="range" min="0" max="100" value="92" oninput="updateDemoCalc()" /></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.75rem"><span>4. Participation (15%)</span><span id="lbl-r4" class="mono">88%</span></div><input id="sl-r4" type="range" min="0" max="100" value="88" oninput="updateDemoCalc()" /></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.75rem"><span>5. Project &amp; Viva (20%)</span><span id="lbl-r5" class="mono">94%</span></div><input id="sl-r5" type="range" min="0" max="100" value="94" oninput="updateDemoCalc()" /></div>
+              </div>
+            </div>
+
+            <div id="demo-save-toast" class="subcard hidden" style="border-color:var(--success);color:var(--success);font-size:0.78rem;font-weight:600"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="kpi-lbl" style="font-weight:700;text-transform:uppercase">Computed Potentiality Index</div>
+                <div id="demo-total-score" class="mono" style="font-size:2rem;font-weight:800;margin-top:4px">86.6%</div>
+              </div>
+              <canvas id="demo-mini-cube" width="130" height="110" style="width:130px;height:110px;border-radius:10px;border:1px solid var(--border);background:var(--surface)"></canvas>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+              <div class="subcard"><div class="kpi-lbl">Academic</div><div id="brk-acad" class="mono" style="font-weight:700;font-size:0.8rem">+35.2 pts</div></div>
+              <div class="subcard"><div class="kpi-lbl">IoT &amp; Vision</div><div id="brk-iot" class="mono" style="font-weight:700;font-size:0.8rem">+24.6 pts</div></div>
+              <div class="subcard"><div class="kpi-lbl">Faculty</div><div id="brk-fac" class="mono" style="font-weight:700;font-size:0.8rem">+26.8 pts</div></div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div class="header">
+              <div>
+                <div style="font-size:0.9rem;font-weight:800">DeepFace Vision &amp; IoT Telemetry Sim</div>
+                <div class="subtitle">Simulates /face-service/analyze → FaceAnalysisLog + IoTActivity</div>
+              </div>
+              <span id="sim-eng-pill" class="pill mono" style="font-weight:700">Weight: 88%</span>
+            </div>
+
+            <div class="nav">
+              <button class="btn" onclick="simulateEmotion('happy')">Happy / Engaged</button>
+              <button class="btn" onclick="simulateEmotion('neutral')">Neutral / Focused</button>
+              <button class="btn" onclick="simulateEmotion('surprise')">Curious / Surprise</button>
+              <button class="btn" onclick="simulateEmotion('sad')">Fatigued / Sad</button>
+              <button class="btn btn-primary" onclick="simulateIoTPing()">Trigger ESP32 + RFID</button>
+            </div>
+
+            <div id="emotion-bars" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+
+            <div class="subcard">
+              <div style="font-size:0.76rem;font-weight:700;margin-bottom:4px">Generated MongoDB Payload Preview</div>
+              <pre id="sim-json"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const ARCH_NODES = [
+      {
+        id: 'rfid', x: -155, y: -110, z: -70, w: 68, h: 30, d: 52,
+        title: 'RFID Door Gateway', status: 'mock', badge: 'MOCKED IN UI',
+        file: 'Potentia/client/src/pages/StudentDashboard.jsx#L1765',
+        desc: 'Tracks physical classroom/lab check-in events and entrance timestamps for MCA Lab 302.',
+        findings: [
+          'StudentDashboard renders static check-in logs ("09:12 AM")',
+          'IoTActivity Mongoose schema exists but has zero ingestion API routes'
+        ],
+        fix: 'Day 1: Add POST /api/iot/ingest endpoint accepting RFID/ESP32 heartbeats into IoTActivity collection.'
+      },
+      {
+        id: 'esp32', x: 0, y: -110, z: -70, w: 78, h: 30, d: 52,
+        title: 'NodeMCU ESP32 #04 & Sensors', status: 'mock', badge: 'MOCKED IN UI',
+        file: 'Potentia/backend/models/IoTActivity.js',
+        desc: 'Captures seat occupancy, dwell duration, ambient light/CO2, and workstation attention scores.',
+        findings: [
+          'IoTActivity schema defines deviceId, durationMinutes, attentionScore, activityScore',
+          'Never imported or queried by backend/Server.js'
+        ],
+        fix: 'Day 1 & 3: Wire GET /api/iot/student/:id and live sensor simulator endpoint.'
+      },
+      {
+        id: 'camera', x: 155, y: -110, z: -70, w: 72, h: 30, d: 52,
+        title: 'Edge / Browser Webcam', status: 'live', badge: 'LIVE STREAM',
+        file: 'Potentia/client/src/components/FaceAnalysisWidget.jsx',
+        desc: 'Captures browser webcam frames via getUserMedia or falls back to OpenCV hardware camera.',
+        findings: [
+          'Live webcam & file upload work against /face-service/analyze',
+          'Offline demo fallback fetches external Unsplash image (fails without internet)'
+        ],
+        fix: 'Day 3: Bundle a local sample portrait in client/public/ so offline demos always succeed.'
+      },
+      {
+        id: 'express', x: -75, y: 0, z: 0, w: 94, h: 36, d: 64,
+        title: 'Express 5 API Gateway (:5000)', status: 'bug', badge: 'PARTIAL + BUGS',
+        file: 'Potentia/backend/Server.js',
+        desc: 'Core Node.js/Express 5 server handling /api/auth, /api/health, /face-service proxy, and React SPA dist.',
+        findings: [
+          'package.json main is "server.js" while actual file is "Server.js"',
+          'Zero CRUD routes for students, academics, evaluations, or IoT',
+          'No JWT verification middleware protecting API routes'
+        ],
+        fix: 'Day 1: Fix casing, add verifyJWT + requireRole middleware, mount 5 REST route modules.'
+      },
+      {
+        id: 'deepface', x: 145, y: 0, z: 10, w: 92, h: 36, d: 60,
+        title: 'DeepFace Flask AI (:5001)', status: 'live', badge: 'LIVE MICROSERVICE',
+        file: 'Potentia/face-service/deepface_camera.py',
+        desc: 'Python 3.12 + Flask 3.1 + DeepFace 0.0.103 microservice running 7-emotion classification.',
+        findings: [
+          '/analyze and /camera-snap return normalized float scores',
+          'enforce_detection=False analyzes blank canvases on fallback',
+          'Results are not logged into MongoDB FaceAnalysisLog'
+        ],
+        fix: 'Day 3: Forward analysis results to Express POST /api/face-logs to update student iotScore.'
+      },
+      {
+        id: 'auth', x: -195, y: 0, z: 15, w: 80, h: 34, d: 56,
+        title: 'Auth, OTP & Google OAuth', status: 'bug', badge: 'SECURITY GAPS',
+        file: 'Potentia/backend/routes/auth.js',
+        desc: 'Implements /register, /verify-otp, /resend-otp, /login, and /google with 1-day JWTs.',
+        findings: [
+          'Line 3 requires "../models/User" (actual file user.js — crashes on Linux)',
+          'Line 220 leaks devOtp in JSON when NODE_ENV is unset',
+          'Uses Math.random() for OTP & uncaught sendMail in /resend-otp'
+        ],
+        fix: 'Day 1: Fix import path, use crypto.randomInt, remove devOtp leak, add invite check for faculty.'
+      },
+      {
+        id: 'mongo_user', x: -85, y: 0, z: 115, w: 82, h: 32, d: 54,
+        title: 'MongoDB: User Collection', status: 'live', badge: 'LIVE ATLAS SRV',
+        file: 'Potentia/backend/models/user.js',
+        desc: 'Active Mongoose collection storing student/faculty accounts, OTP fields, and Google IDs.',
+        findings: [
+          'Actively read/written by routes/auth.js',
+          'Session defaults mismatch: 2024-2026 (local) vs 2025-2027 (Google)'
+        ],
+        fix: 'Day 1: Standardize session defaults and add seed.js demo accounts.'
+      },
+      {
+        id: 'mongo_unused', x: 65, y: 0, z: 115, w: 108, h: 32, d: 56,
+        title: '4 Unused Mongoose Schemas', status: 'mock', badge: '0 ROUTES WIRED',
+        file: 'Potentia/backend/models/index.js',
+        desc: 'AcademicRecord, IoTActivity, Evaluation, and FaceAnalysisLog are defined & indexed but unused.',
+        findings: [
+          'Models load cleanly in Node but are never imported by any controller',
+          'FacultyEvaluation.jsx falsely claims records are committed to MongoDB'
+        ],
+        fix: 'Day 1: Build CRUD controllers for all 4 collections and seed realistic sample records.'
+      },
+      {
+        id: 'home', x: -165, y: 110, z: -20, w: 76, h: 32, d: 54,
+        title: 'Home & Live Simulator', status: 'live', badge: 'INTERACTIVE UI',
+        file: 'Potentia/client/src/pages/HomePage.jsx',
+        desc: 'Landing portal with Tri-Metric 40:30:30 slider simulator, RoleModal, and embedded FaceAnalysisWidget.',
+        findings: [
+          'Threshold uses >=60% for Moderate while FacultyDashboard uses >=65%',
+          'RoleModal ignores initialRole prop passed from HomePage'
+        ],
+        fix: 'Day 2: Unify thresholds across client & backend; pass initialRole into RoleModal.'
+      },
+      {
+        id: 'student', x: -20, y: 110, z: 45, w: 86, h: 34, d: 58,
+        title: 'Student Portal (2,271 Lines)', status: 'bug', badge: 'MOCKED + UI BUGS',
+        file: 'Potentia/client/src/pages/StudentDashboard.jsx',
+        desc: '6-tab student portal (Dashboard, My Class, IoT & Emotion, Profile, Performance, Achievements).',
+        findings: [
+          'No ProtectedRoute auth guard in App.jsx',
+          'Line 968 hardcodes quiz bar width to 93%; line 1173 shows AI syllabus for all subjects',
+          'Lines 85-94 regex replaces user names matching /saikat|bera/i with Aarav Sharma'
+        ],
+        fix: 'Day 2: Connect to /api/students/me, fix subject/attendance bindings, split into smaller components.'
+      },
+      {
+        id: 'faculty', x: 130, y: 110, z: 45, w: 94, h: 34, d: 58,
+        title: 'Faculty Workspace (2,409 Lines)', status: 'bug', badge: '3 DEAD TABS',
+        file: 'Potentia/client/src/pages/FacultyDashboard.jsx',
+        desc: 'Faculty & Mentor persona console with Gradebook, Assignments, Quizzes, and 5-Pillar Evaluation Drawer.',
+        findings: [
+          'Sidebar links #evaluation, #iot, and #reports render empty space below KPI cards',
+          'Upload Marks dropzone lacks <input type="file">; all mutations stay local in state'
+        ],
+        fix: 'Day 2: Implement missing 3 tabs, wire FileReader CSV import, and persist to /api/evaluations.'
+      },
+      {
+        id: 'potentia', x: 15, y: 110, z: -75, w: 86, h: 34, d: 54,
+        title: '40:30:30 Tri-Metric Core', status: 'live', badge: 'FORMULA ENGINE',
+        file: 'Potentia/client/src/pages/FacultyEvaluation.jsx',
+        desc: 'Computes composite Potentiality Index from Academic (40%), IoT/Vision (30%), and Faculty (30%).',
+        findings: [
+          'Currently computed independently in 3 React pages',
+          'FacultyEvaluation.handleSave fakes MongoDB persistence'
+        ],
+        fix: 'Day 1 & 2: Compute authoritatively in POST /api/evaluations and sync across portals.'
+      }
+    ];
+
+    const ARCH_EDGES = [
+      { from: 'camera', to: 'express', live: true },
+      { from: 'express', to: 'deepface', live: true },
+      { from: 'auth', to: 'mongo_user', live: true },
+      { from: 'home', to: 'express', live: true },
+      { from: 'rfid', to: 'express', live: false },
+      { from: 'esp32', to: 'mongo_unused', live: false },
+      { from: 'deepface', to: 'mongo_unused', live: false },
+      { from: 'student', to: 'mongo_unused', live: false },
+      { from: 'faculty', to: 'mongo_unused', live: false },
+      { from: 'faculty', to: 'potentia', live: true },
+      { from: 'student', to: 'potentia', live: true }
+    ];
+
+    const ROADMAP_TASKS = [
+      { id: 't1', day: 'Day 1', sev: 'Critical', title: 'Fix ../models/User import casing & Server.js main entry', file: 'backend/routes/auth.js, package.json' },
+      { id: 't2', day: 'Day 1', sev: 'Security', title: 'Replace Math.random OTP with crypto.randomInt & remove devOtp leak', file: 'backend/routes/auth.js' },
+      { id: 't3', day: 'Day 1', sev: 'Critical', title: 'Wrap /resend-otp sendMail in try/catch & add verifyJWT middleware', file: 'backend/middleware/auth.js' },
+      { id: 't4', day: 'Day 1', sev: 'Critical', title: 'Implement CRUD APIs for Evaluation, AcademicRecord, IoTActivity, FaceAnalysisLog', file: 'backend/routes/*.js' },
+      { id: 't5', day: 'Day 1', sev: 'Polish', title: 'Create seed.js to populate 7 demo students, marks, IoT logs & evaluations', file: 'backend/seed.js' },
+      { id: 't6', day: 'Day 2', sev: 'Security', title: 'Add ProtectedRoute guards & React.lazy code splitting in App.jsx', file: 'client/src/App.jsx' },
+      { id: 't7', day: 'Day 2', sev: 'Critical', title: 'Implement missing #evaluation, #iot, #reports views in FacultyDashboard', file: 'client/src/pages/FacultyDashboard.jsx' },
+      { id: 't8', day: 'Day 2', sev: 'UI Bug', title: 'Fix StudentDashboard 93% bar, AI syllabus leak, attendance math & regex override', file: 'client/src/pages/StudentDashboard.jsx' },
+      { id: 't9', day: 'Day 2', sev: 'Critical', title: 'Wire FacultyEvaluation, Gradebook & Rubric Drawer to POST /api/evaluations', file: 'client/src/services/api.js' },
+      { id: 't10', day: 'Day 2', sev: 'UI Bug', title: 'Fix RoleModal initialRole prop, RegisterPage Step-2 dark mode, add Google Login UI', file: 'client/src/pages/RegisterPage.jsx' },
+      { id: 't11', day: 'Day 3', sev: 'Critical', title: 'Auto-persist DeepFace results to FaceAnalysisLog & recalculate student iotScore', file: 'client/src/components/FaceAnalysisWidget.jsx' },
+      { id: 't12', day: 'Day 3', sev: 'Polish', title: 'Bundle local demo portrait for offline face check & add 1-click Demo Login', file: 'client/public/, LoginPage.jsx' },
+      { id: 't13', day: 'Day 3', sev: 'Polish', title: 'Fix 2 oxlint warnings, delete unused App.css, unify 65% threshold & update README', file: 'client/src/context/*, README.md' }
+    ];
+
+    const DEMO_STUDENTS = [
+      { id: 'ST1001', roll: '18771025001', name: 'Rahul Sharma', dept: 'MCA', sem: 3, attendance: 92, isMentee: true, acad: 88, iot: 82, r1: 88, r2: 86, r3: 92, r4: 88, r5: 94 },
+      { id: 'ST1002', roll: '18771025002', name: 'Priya Singh', dept: 'MCA', sem: 3, attendance: 95, isMentee: true, acad: 92, iot: 85, r1: 94, r2: 92, r3: 96, r4: 90, r5: 96 },
+      { id: 'ST1003', roll: '18771025003', name: 'Amit Roy', dept: 'CSE', sem: 3, attendance: 71, isMentee: false, acad: 74, iot: 68, r1: 75, r2: 72, r3: 74, r4: 76, r5: 78 },
+      { id: 'ST1004', roll: '18771025004', name: 'Sneha Patel', dept: 'IT', sem: 3, attendance: 88, isMentee: true, acad: 81, iot: 79, r1: 84, r2: 85, r3: 86, r4: 80, r5: 84 },
+      { id: 'ST1005', roll: '18771025005', name: 'Vikram Das', dept: 'MCA', sem: 3, attendance: 64, isMentee: false, acad: 65, iot: 60, r1: 70, r2: 68, r3: 66, r4: 72, r5: 74 },
+      { id: 'ST1006', roll: '18771025006', name: 'Ananya Bose', dept: 'CSE', sem: 3, attendance: 98, isMentee: true, acad: 95, iot: 91, r1: 96, r2: 95, r3: 98, r4: 94, r5: 97 },
+      { id: 'ST1007', roll: '18771025007', name: 'Rohan Mehra', dept: 'IT', sem: 3, attendance: 58, isMentee: true, acad: 58, iot: 62, r1: 60, r2: 58, r3: 55, r4: 62, r5: 65 }
+    ];
+
+    let mainTab = '3d';
+    let sceneMode = 'arch';
+    let selectedNodeId = 'express';
+    let yaw = -0.62;
+    let pitch = 0.36;
+    let zoom = 1.05;
+    let autoRotate = true;
+    let isDragging = false;
+    let lastMouse = { x: 0, y: 0 };
+    let animTick = 0;
+    let projectedHits = [];
+    let demoRole = 'faculty';
+    let activeStudentId = 'ST1001';
+    let completedTasks = new Set();
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+
+    function getPal() {
+      const s = getComputedStyle(document.documentElement);
+      const r = (k) => s.getPropertyValue(k).trim();
+      return {
+        fg: r('--fg'), muted: r('--muted'), card: r('--card'), border: r('--border'),
+        primary: r('--primary'), accent: r('--accent'), cyan: r('--cyan'),
+        success: r('--success'), warning: r('--warning'), error: r('--error')
+      };
+    }
+
+    function project3D(px, py, pz, cx, cy, scale) {
+      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+      const x1 = px * cyaw - pz * syaw;
+      const z1 = px * syaw + pz * cyaw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = py * cp - z1 * sp;
+      const z2 = py * sp + z1 * cp;
+      const fov = 620, dist = fov + z2;
+      const factor = dist > 40 ? (fov / dist) * scale : 0.1;
+      return { x: cx + x1 * factor, y: cy - y2 * factor, z: z2, factor };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function drawPlaneGrid(ctx, yLevel, label, color, cx, cy, scale) {
+      const size = 230, step = 46;
+      ctx.save();
+      ctx.strokeStyle = color; ctx.globalAlpha = 0.22; ctx.lineWidth = 1;
+      for (let g = -size; g <= size; g += step) {
+        const a = project3D(-size, yLevel, g, cx, cy, scale);
+        const b = project3D( size, yLevel, g, cx, cy, scale);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        const c = project3D(g, yLevel, -size, cx, cy, scale);
+        const d = project3D(g, yLevel,  size, cx, cy, scale);
+        ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      }
+      const lp = project3D(-size, yLevel + 6, size, cx, cy, scale);
+      ctx.globalAlpha = 0.85; ctx.fillStyle = color; ctx.font = '700 12px monospace';
+      ctx.fillText(label, lp.x, lp.y);
+      ctx.restore();
+    }
+
+    function draw3DBox(ctx, node, cx, cy, scale, pal) {
+      const hw = node.w / 2, hh = node.h / 2, hd = node.d / 2;
+      const verts = [
+        [-hw,-hh,-hd],[hw,-hh,-hd],[hw,hh,-hd],[-hw,hh,-hd],
+        [-hw,-hh, hd],[hw,-hh, hd],[hw,hh, hd],[-hw,hh, hd]
+      ].map(([dx,dy,dz]) => project3D(node.x+dx, node.y+dy, node.z+dz, cx, cy, scale));
+
+      const statusCol = node.status === 'live' ? pal.success : node.status === 'bug' ? pal.error : pal.warning;
+      const isSel = node.id === selectedNodeId;
+      const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+      const sorted = faces.map(f => ({ f, avgZ: f.reduce((a, i) => a + verts[i].z, 0) / 4 })).sort((a,b) => b.avgZ - a.avgZ);
+
+      sorted.forEach(({ f }, i) => {
+        ctx.beginPath();
+        f.forEach((vi, k) => k === 0 ? ctx.moveTo(verts[vi].x, verts[vi].y) : ctx.lineTo(verts[vi].x, verts[vi].y));
+        ctx.closePath();
+        ctx.save();
+        ctx.globalAlpha = isSel ? 0.25 : (i >= 4 ? 0.17 : 0.08);
+        ctx.fillStyle = isSel ? pal.primary : statusCol; ctx.fill();
+        ctx.globalAlpha = isSel ? 0.95 : 0.72;
+        ctx.strokeStyle = isSel ? pal.primary : statusCol; ctx.lineWidth = isSel ? 2 : 1.15; ctx.stroke();
+        ctx.restore();
+      });
+
+      const center = project3D(node.x, node.y, node.z, cx, cy, scale);
+      ctx.save();
+      ctx.font = '600 12px -apple-system, sans-serif';
+      const tw = ctx.measureText(node.title).width;
+      ctx.globalAlpha = 0.92; ctx.fillStyle = pal.card;
+      ctx.strokeStyle = isSel ? pal.primary : pal.border; ctx.lineWidth = isSel ? 1.5 : 1;
+      roundRect(ctx, center.x - tw/2 - 7, center.y - 24, tw + 14, 20, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = pal.fg;
+      ctx.fillText(node.title, center.x - tw/2, center.y - 10);
+      ctx.restore();
+
+      projectedHits.push({ id: node.id, x: center.x, y: center.y, r: Math.max(26, 36 * center.factor), z: center.z });
+    }
+
+    function draw3DScene() {
+      const canvas = document.getElementById('canvas3d');
+      if (!canvas || mainTab !== '3d') return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pal = getPal();
+      const cx = rect.width / 2, cy = rect.height / 2 + 6;
+      const scale = Math.min(rect.width / 620, 1.25) * zoom;
+      projectedHits = [];
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (sceneMode === 'arch') {
+        drawPlaneGrid(ctx, -110, 'TIER 1: SMART LAB 302 EDGE', pal.cyan, cx, cy, scale);
+        drawPlaneGrid(ctx,    0, 'TIER 2: EXPRESS + DEEPFACE + MONGO', pal.primary, cx, cy, scale);
+        drawPlaneGrid(ctx,  110, 'TIER 3: REACT 19 + TRI-METRIC UI', pal.accent, cx, cy, scale);
+
+        const camTop = project3D(155, -95, -70, cx, cy, scale);
+        const fovPts = [
+          project3D(115, -110, -15, cx, cy, scale), project3D(195, -110, -15, cx, cy, scale),
+          project3D(195, -110, -125, cx, cy, scale), project3D(115, -110, -125, cx, cy, scale)
+        ];
+        ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = pal.cyan;
+        fovPts.forEach((p, idx) => {
+          const next = fovPts[(idx + 1) % 4];
+          ctx.beginPath(); ctx.moveTo(camTop.x, camTop.y); ctx.lineTo(p.x, p.y); ctx.lineTo(next.x, next.y); ctx.closePath(); ctx.fill();
+        });
+        ctx.restore();
+
+        const map = Object.fromEntries(ARCH_NODES.map(n => [n.id, n]));
+        ARCH_EDGES.forEach((edge, idx) => {
+          const a = map[edge.from], b = map[edge.to];
+          const p1 = project3D(a.x, a.y, a.z, cx, cy, scale);
+          const p2 = project3D(b.x, b.y, b.z, cx, cy, scale);
+          ctx.save();
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = edge.live ? pal.cyan : pal.warning;
+          ctx.globalAlpha = edge.live ? 0.6 : 0.48;
+          ctx.lineWidth = edge.live ? 1.8 : 1.4;
+          if (!edge.live) ctx.setLineDash([5, 5]);
+          ctx.stroke();
+
+          const t = ((animTick * 0.014) + idx * 0.17) % 1;
+          const pkt = project3D(a.x + (b.x - a.x)*t, a.y + (b.y - a.y)*t, a.z + (b.z - a.z)*t, cx, cy, scale);
+          ctx.setLineDash([]); ctx.globalAlpha = 0.95; ctx.fillStyle = edge.live ? pal.cyan : pal.error;
+          ctx.beginPath(); ctx.arc(pkt.x, pkt.y, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        [...ARCH_NODES].sort((a, b) => project3D(b.x,b.y,b.z,cx,cy,scale).z - project3D(a.x,a.y,a.z,cx,cy,scale).z)
+          .forEach(n => draw3DBox(ctx, n, cx, cy, scale, pal));
+      } else {
+        const S = 120, mv = v => ((v / 100) * 2 - 1) * S;
+        const cv = [[-S,-S,-S],[S,-S,-S],[S,S,-S],[-S,S,-S],[-S,-S,S],[S,-S,S],[S,S,S],[-S,S,S]]
+          .map(([x,y,z]) => project3D(x,y,z,cx,cy,scale));
+        ctx.save(); ctx.strokeStyle = pal.border; ctx.lineWidth = 1.2;
+        [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([i,j]) => {
+          ctx.beginPath(); ctx.moveTo(cv[i].x, cv[i].y); ctx.lineTo(cv[j].x, cv[j].y); ctx.stroke();
+        });
+        const axA = project3D(S+18,-S,-S,cx,cy,scale), axI = project3D(-S,S+18,-S,cx,cy,scale), axF = project3D(-S,-S,S+18,cx,cy,scale);
+        ctx.font = '700 12px monospace';
+        ctx.fillStyle = pal.primary; ctx.fillText('X: Academic (40%)', axA.x - 40, axA.y);
+        ctx.fillStyle = pal.cyan; ctx.fillText('Y: IoT & Vision (30%)', axI.x - 40, axI.y);
+        ctx.fillStyle = pal.accent; ctx.fillText('Z: Faculty (30%)', axF.x - 30, axF.y);
+
+        DEMO_STUDENTS.map(st => {
+          const fac = calcRubric(st), total = st.acad*0.4 + st.iot*0.3 + fac*0.3;
+          const x = mv(st.acad), y = mv(st.iot), z = mv(fac);
+          return { st, total, p: project3D(x,y,z,cx,cy,scale), floor: project3D(x,-S,z,cx,cy,scale) };
+        }).sort((a,b) => b.p.z - a.p.z).forEach(({ st, total, p, floor }) => {
+          const isSel = st.id === activeStudentId;
+          const col = total >= 80 ? pal.success : total >= 65 ? pal.warning : pal.error;
+          ctx.beginPath(); ctx.setLineDash([3,3]); ctx.strokeStyle = col; ctx.globalAlpha = isSel ? 0.85 : 0.35;
+          ctx.moveTo(p.x, p.y); ctx.lineTo(floor.x, floor.y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 10 : 6.5, 0, Math.PI*2); ctx.fill();
+          if (isSel) { ctx.strokeStyle = pal.fg; ctx.lineWidth = 2; ctx.stroke(); }
+          ctx.font = isSel ? '700 12px sans-serif' : '500 12px sans-serif';
+          ctx.fillStyle = pal.fg; ctx.fillText(`${st.name.split(' ')[0]} (${total.toFixed(0)}%)`, p.x + 12, p.y + 4);
+        });
+        ctx.restore();
+      }
+    }
+
+    function drawMiniCube() {
+      const c = document.getElementById('demo-mini-cube');
+      if (!c || mainTab !== 'demo') return;
+      const ctx = c.getContext('2d'), pal = getPal(), w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      const acad = Number(document.getElementById('sl-acad').value);
+      const iot = Number(document.getElementById('sl-iot').value);
+      const fac = calcCurrentRubric();
+      const cx = w/2, cy = h/2, S = 32, a = animTick * 0.015;
+      const proj = (x,y,z) => ({ x: cx + (x*Math.cos(a)-z*Math.sin(a)), y: cy - (y*0.9-(x*Math.sin(a)+z*Math.cos(a))*0.35) });
+      const v = [[-S,-S,-S],[S,-S,-S],[S,S,-S],[-S,S,-S],[-S,-S,S],[S,-S,S],[S,S,S],[-S,S,S]].map(([x,y,z]) => proj(x,y,z));
+      ctx.strokeStyle = pal.border; ctx.lineWidth = 1;
+      [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([i,j]) => {
+        ctx.beginPath(); ctx.moveTo(v[i].x, v[i].y); ctx.lineTo(v[j].x, v[j].y); ctx.stroke();
+      });
+      const pt = proj(((acad/100)*2-1)*S, ((iot/100)*2-1)*S, ((fac/100)*2-1)*S), tot = acad*0.4+iot*0.3+fac*0.3;
+      ctx.fillStyle = tot >= 80 ? pal.success : tot >= 65 ? pal.warning : pal.error;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 6.5, 0, Math.PI*2); ctx.fill();
+    }
+
+    function selectNode(id) {
+      selectedNodeId = id;
+      const n = ARCH_NODES.find(x => x.id === id) || ARCH_NODES[0];
+      document.getElementById('insp-title').textContent = n.title;
+      document.getElementById('insp-file').textContent = n.file;
+      document.getElementById('insp-desc').textContent = n.desc;
+      document.getElementById('insp-fix').textContent = n.fix;
+      const b = document.getElementById('insp-badge');
+      b.textContent = n.badge;
+      b.style.color = n.status === 'live' ? 'var(--success)' : n.status === 'bug' ? 'var(--error)' : 'var(--warning)';
+      b.style.borderColor = b.style.color;
+      document.getElementById('insp-findings').innerHTML = n.findings.map(f => `<li>${f}</li>`).join('');
+      document.getElementById('quick-node-pills').innerHTML = ARCH_NODES.map(x =>
+        `<button class="btn ${x.id === selectedNodeId ? 'active' : ''}" onclick="selectNode('${x.id}')">${x.title.split(' ')[0]}</button>`
+      ).join('');
+    }
+
+    const canvasEl = document.getElementById('canvas3d');
+    canvasEl.addEventListener('pointerdown', e => { isDragging = true; lastMouse = { x: e.clientX, y: e.clientY }; canvasEl.setPointerCapture(e.pointerId); });
+    canvasEl.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouse.x, dy = e.clientY - lastMouse.y;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+        yaw += dx * 0.008; pitch = Math.max(-1.1, Math.min(1.1, pitch + dy * 0.008));
+        autoRotate = false; document.getElementById('btn-autorotate').textContent = 'Auto-Orbit: OFF';
+      }
+      lastMouse = { x: e.clientX, y: e.clientY };
+    });
+    canvasEl.addEventListener('pointerup', e => {
+      if (isDragging && sceneMode === 'arch') {
+        const rect = canvasEl.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const hit = projectedHits.filter(h => Math.hypot(mx - h.x, my - h.y) <= h.r).sort((a,b) => a.z - b.z)[0];
+        if (hit) selectNode(hit.id);
+      }
+      isDragging = false;
+    });
+    canvasEl.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.6, Math.min(1.8, zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
+
+    function set3DScene(m) {
+      sceneMode = m;
+      document.getElementById('scene-btn-arch').classList.toggle('active', m === 'arch');
+      document.getElementById('scene-btn-cube').classList.toggle('active', m === 'cube');
+    }
+    function setPresetView(v) {
+      autoRotate = false; document.getElementById('btn-autorotate').textContent = 'Auto-Orbit: OFF';
+      if (v === 'iso') { yaw = -0.62; pitch = 0.36; zoom = 1.05; }
+      if (v === 'top') { yaw = 0; pitch = 1.08; zoom = 1.0; }
+      if (v === 'side') { yaw = -0.15; pitch = 0.06; zoom = 1.05; }
+    }
+    function zoom3D(f) { zoom = Math.max(0.6, Math.min(1.8, zoom * f)); }
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+      document.getElementById('btn-autorotate').textContent = `Auto-Orbit: ${autoRotate ? 'ON' : 'OFF'}`;
+    }
+
+    function toggleTask(id) {
+      if (completedTasks.has(id)) completedTasks.delete(id); else completedTasks.add(id);
+      renderRoadmap();
+    }
+    function renderRoadmap() {
+      const fDay = document.getElementById('filter-day').value, fSev = document.getElementById('filter-sev').value;
+      const days = ['Day 1', 'Day 2', 'Day 3'].filter(d => fDay === 'ALL' || fDay === d);
+      const vis = ROADMAP_TASKS.filter(t => (fDay === 'ALL' || t.day === fDay) && (fSev === 'ALL' || t.sev === fSev));
+      document.getElementById('roadmap-progress-pill').textContent = `${vis.filter(t => completedTasks.has(t.id)).length} / ${vis.length} Done`;
+      document.getElementById('roadmap-grid').innerHTML = days.map(day => {
+        const items = vis.filter(t => t.day === day);
+        const sub = day === 'Day 1' ? 'Backend CRUD & Security' : day === 'Day 2' ? 'Frontend Wiring & Missing Tabs' : 'Live AI/IoT & Viva Polish';
+        return `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div style="border-bottom:1px solid var(--border);padding-bottom:8px">
+            <div style="font-size:0.75rem;font-weight:800;color:var(--primary)">${day.toUpperCase()}</div>
+            <div style="font-size:0.9rem;font-weight:800">${sub}</div>
+          </div>
+          ${items.length === 0 ? '<div class="subtitle">No tasks match filter.</div>' : items.map(t => {
+            const chk = completedTasks.has(t.id);
+            const col = t.sev === 'Critical' ? 'var(--error)' : t.sev === 'Security' ? 'var(--warning)' : 'var(--primary)';
+            return `<label class="task-item">
+              <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleTask('${t.id}')" style="margin-top:3px" />
+              <div style="min-width:0;flex:1">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:3px">
+                  <span style="font-size:0.7rem;font-weight:700;padding:1px 6px;border-radius:4px;border:1px solid ${col};color:${col}">${t.sev}</span>
+                  <span class="mono subtitle" style="font-size:0.7rem">${t.file}</span>
+                </div>
+                <div style="font-size:0.78rem;font-weight:600" class="${chk ? 'line-through' : ''}">${t.title}</div>
+              </div>
+            </label>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+    }
+
+    function calcRubric(st) { return st.r1*0.25 + st.r2*0.20 + st.r3*0.20 + st.r4*0.15 + st.r5*0.20; }
+    function calcCurrentRubric() {
+      return Number(document.getElementById('sl-r1').value)*0.25 + Number(document.getElementById('sl-r2').value)*0.20 +
+             Number(document.getElementById('sl-r3').value)*0.20 + Number(document.getElementById('sl-r4').value)*0.15 +
+             Number(document.getElementById('sl-r5').value)*0.20;
+    }
+    function setDemoRole(r) {
+      demoRole = r;
+      ['student', 'faculty', 'mentor'].forEach(k => document.getElementById(`demo-role-${k}`).classList.toggle('active', k === r));
+      if (r === 'student') activeStudentId = 'ST1001';
+      renderDemoRoster();
+      loadStudentIntoEvaluator(activeStudentId);
+    }
+    function renderDemoRoster() {
+      const list = demoRole === 'mentor' ? DEMO_STUDENTS.filter(s => s.isMentee) : demoRole === 'student' ? DEMO_STUDENTS.filter(s => s.id === 'ST1001') : DEMO_STUDENTS;
+      document.getElementById('demo-roster-count').textContent = `${list.length} Visible (${demoRole.toUpperCase()})`;
+      document.getElementById('demo-roster-body').innerHTML = list.map(st => {
+        const fac = calcRubric(st), tot = (st.acad*0.4 + st.iot*0.3 + fac*0.3).toFixed(1);
+        const col = tot >= 80 ? 'var(--success)' : tot >= 65 ? 'var(--warning)' : 'var(--error)';
+        return `<tr class="row-btn ${st.id === activeStudentId ? 'row-sel' : ''}" onclick="loadStudentIntoEvaluator('${st.id}')">
+          <td><strong>${st.name} ${st.id === activeStudentId ? '●' : ''}</strong><div class="mono subtitle" style="font-size:0.7rem">${st.id}</div></td>
+          <td>${st.dept}</td>
+          <td class="mono" style="color:${st.attendance < 75 ? 'var(--error)' : 'var(--success)'}">${st.attendance}%</td>
+          <td class="mono">${st.acad}%</td><td class="mono">${st.iot}%</td><td class="mono">${fac.toFixed(0)}%</td>
+          <td class="mono" style="text-align:right;font-weight:800;color:${col}">${tot}%</td>
+        </tr>`;
+      }).join('');
+    }
+    function loadStudentIntoEvaluator(id) {
+      activeStudentId = id;
+      const st = DEMO_STUDENTS.find(s => s.id === id) || DEMO_STUDENTS[0];
+      document.getElementById('eval-student-name').textContent = st.name;
+      document.getElementById('eval-student-meta').textContent = `${st.id} · ${st.dept} Sem ${st.sem} · Attendance ${st.attendance}%`;
+      ['acad','iot','r1','r2','r3','r4','r5'].forEach(k => document.getElementById(`sl-${k}`).value = st[k]);
+      updateDemoCalc(); renderDemoRoster();
+    }
+    function updateDemoCalc() {
+      const acad = Number(document.getElementById('sl-acad').value), iot = Number(document.getElementById('sl-iot').value);
+      const r1 = Number(document.getElementById('sl-r1').value), r2 = Number(document.getElementById('sl-r2').value),
+            r3 = Number(document.getElementById('sl-r3').value), r4 = Number(document.getElementById('sl-r4').value),
+            r5 = Number(document.getElementById('sl-r5').value);
+      const fac = r1*0.25 + r2*0.20 + r3*0.20 + r4*0.15 + r5*0.20, tot = acad*0.4 + iot*0.3 + fac*0.3;
+      document.getElementById('lbl-acad').textContent = `${acad}%`;
+      document.getElementById('lbl-iot').textContent = `${iot}%`;
+      ['r1','r2','r3','r4','r5'].forEach((k, i) => document.getElementById(`lbl-${k}`).textContent = `${[r1,r2,r3,r4,r5][i]}%`);
+      document.getElementById('lbl-fac-total').textContent = `${fac.toFixed(1)}%`;
+      document.getElementById('demo-total-score').textContent = `${tot.toFixed(1)}%`;
+      document.getElementById('brk-acad').textContent = `+${(acad*0.4).toFixed(1)} pts`;
+      document.getElementById('brk-iot').textContent = `+${(iot*0.3).toFixed(1)} pts`;
+      document.getElementById('brk-fac').textContent = `+${(fac*0.3).toFixed(1)} pts`;
+      const b = document.getElementById('demo-category-badge');
+      b.textContent = tot >= 80 ? 'High Potential' : tot >= 65 ? 'Moderate Potential' : 'Needs Improvement';
+      b.style.color = tot >= 80 ? 'var(--success)' : tot >= 65 ? 'var(--warning)' : 'var(--error)';
+    }
+    function commitDemoEvaluation() {
+      const st = DEMO_STUDENTS.find(s => s.id === activeStudentId);
+      if (!st) return;
+      ['acad','iot','r1','r2','r3','r4','r5'].forEach(k => st[k] = Number(document.getElementById(`sl-${k}`).value));
+      renderDemoRoster();
+      const t = document.getElementById('demo-save-toast');
+      t.textContent = `Simulated POST /api/evaluations synced for ${st.name} (${st.id}). 3D Vector Cube updated!`;
+      t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    const EMOTION_PRESETS = {
+      happy:    { happy: 78.4, neutral: 14.2, surprise: 4.1, sad: 1.2, angry: 0.8, fear: 0.7, eng: 88, level: 'High' },
+      neutral:  { neutral: 74.6, happy: 16.5, surprise: 3.4, sad: 2.5, angry: 1.4, fear: 1.0, eng: 88, level: 'High' },
+      surprise: { surprise: 62.1, happy: 21.0, neutral: 11.4, sad: 2.1, angry: 1.2, fear: 1.5, eng: 74, level: 'Moderate' },
+      sad:      { sad: 64.8, neutral: 19.5, fear: 7.2, angry: 4.1, happy: 2.2, surprise: 1.2, eng: 74, level: 'Low' }
+    };
+    function simulateEmotion(emo) {
+      const d = EMOTION_PRESETS[emo];
+      document.getElementById('sim-eng-pill').textContent = `Weight: ${d.eng}% (${d.level})`;
+      document.getElementById('emotion-bars').innerHTML = ['happy','neutral','surprise','sad','angry','fear'].map(k => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem"><span style="text-transform:capitalize">${k}</span><strong class="mono">${d[k].toFixed(1)}%</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, d[k])}%;background:${k === emo ? 'var(--primary)' : 'var(--muted)'}"></div></div>
+        </div>
+      `).join('');
+      const st = DEMO_STUDENTS.find(s => s.id === activeStudentId) || DEMO_STUDENTS[0];
+      document.getElementById('sim-json').textContent = JSON.stringify({
+        collection: 'FaceAnalysisLog', studentId: st.id, dominantEmotion: emo,
+        engagementLevel: d.level, source: 'webcam', emotions: { happy: d.happy, neutral: d.neutral, surprise: d.surprise, sad: d.sad }
+      }, null, 2);
+    }
+    function simulateIoTPing() {
+      const st = DEMO_STUDENTS.find(s => s.id === activeStudentId) || DEMO_STUDENTS[0];
+      const next = Math.min(100, Number(document.getElementById('sl-iot').value) + 4);
+      document.getElementById('sl-iot').value = next;
+      updateDemoCalc();
+      document.getElementById('sim-json').textContent = JSON.stringify({
+        collection: 'IoTActivity', studentId: st.id, deviceId: 'ESP32-LAB302-04',
+        location: 'MCA Lab 302 - Seat B12', sessionType: 'lab_session', attentionScore: next, status: 'Active', timestamp: new Date().toISOString()
+      }, null, 2);
+    }
+    function switchMainTab(tab) {
+      mainTab = tab;
+      ['3d','roadmap','demo'].forEach(k => {
+        document.getElementById(`tab-btn-${k}`).classList.toggle('active', k === tab);
+        document.getElementById(`panel-${k}`).classList.toggle('hidden', k !== tab);
+      });
+    }
+    function tick() {
+      animTick++;
+      if (autoRotate && !isDragging && mainTab === '3d') yaw += 0.0045;
+      draw3DScene(); drawMiniCube(); requestAnimationFrame(tick);
+    }
+
+    selectNode('express');
+    renderRoadmap();
+    loadStudentIntoEvaluator('ST1001');
+    simulateEmotion('happy');
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

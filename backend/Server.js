@@ -8,6 +8,7 @@ const http = require("http");
 require("dotenv").config();
 const app = express();
 const authRoutes = require("./routes/auth");
+const mentalIotRoutes = require("./routes/mentalIot");
 app.use(cors());
 
 // Proxy /face-service requests to Python DeepFace microservice (Port 5001)
@@ -44,6 +45,9 @@ app.use(express.json());
 
 // API Auth routes
 app.use("/api/auth", authRoutes);
+
+// Mental Potentiality & IoT Telemetry routes
+app.use("/api/mental-iot", mentalIotRoutes);
 
 // Priority 1: Serve React client build (MERN client)
 const clientDist = path.join(__dirname, "../client/dist");

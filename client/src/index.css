@@ -1188,6 +1188,12 @@ input[type="range"] {
   color: #fcd34d !important;
 }
 
+[data-theme="dark"] .butter-badge-rose {
+  background: var(--bg-accent-rose) !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+  color: #fda4af !important;
+}
+
 
 /* ==========================================================================
    POTENTIA LOGO ANIMATIONS

@@ -5,7 +5,7 @@ const iotActivitySchema = new mongoose.Schema(
         student: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            default: null
         },
         studentId: {
             type: String,
@@ -50,6 +50,34 @@ const iotActivitySchema = new mongoose.Schema(
             min: 0,
             max: 100,
             default: 80
+        },
+        mentalFocusScore: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: 78
+        },
+        stressResilience: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: 80
+        },
+        stressLevel: {
+            type: String,
+            enum: ["Low", "Moderate", "Elevated"],
+            default: "Low"
+        },
+        dominantEmotion: {
+            type: String,
+            trim: true,
+            default: "neutral"
+        },
+        mentalPotentialityScore: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: 79
         },
         status: {
             type: String,

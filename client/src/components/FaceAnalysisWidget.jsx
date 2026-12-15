@@ -2,6 +2,15 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import {
+  computeMentalMetricsFromEmotions,
+  computeMentalIoTScore,
+  computeTotalPotentiality,
+  deriveMentalStateLabel,
+  loadStoredCohort,
+  upsertStoredStudent,
+  appendStoredIotLog
+} from '../utils/potentiality';
+import {
   Camera,
   Upload,
   Sparkles,
@@ -9,24 +18,44 @@ import {
   Loader2,
   Smile,
   Video,
-  VideoOff
+  VideoOff,
+  CheckCircle2
 } from 'lucide-react';
 
-export default function FaceAnalysisWidget() {
+// Offline-safe SVG portrait for guaranteed local demo without external network calls
+const OFFLINE_PORTRAIT_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1e293b"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="400" fill="url(#bg)"/>
+    <circle cx="200" cy="165" r="78" fill="#f1c27d"/>
+    <path d="M122 150 Q200 72 278 150 Q268 95 200 92 Q132 95 122 150Z" fill="#1e1b18"/>
+    <circle cx="172" cy="160" r="7" fill="#0f172a"/>
+    <circle cx="228" cy="160" r="7" fill="#0f172a"/>
+    <path d="M174 195 Q200 218 226 195" stroke="#7c2d12" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M110 380 Q118 270 200 270 Q282 270 290 380 Z" fill="#4f46e5"/>
+  </svg>`
+)}`;
+
+export default function FaceAnalysisWidget({ studentId = 'ST1001', onAnalysisComplete }) {
   const { isDark } = useTheme();
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [mentalMetrics, setMentalMetrics] = useState(null);
+  const [syncNotice, setSyncNotice] = useState('');
   const [error, setError] = useState(null);
 
-  // Live Camera Stream State
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  // Stop Webcam Stream
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
@@ -38,16 +67,83 @@ export default function FaceAnalysisWidget() {
     setIsCameraActive(false);
   }, []);
 
-  // Clean up stream on unmount
   useEffect(() => {
     return () => {
       stopCamera();
     };
   }, [stopCamera]);
 
-  // Open Webcam Stream in Browser
+  const persistAnalysisResult = async (data, source = 'webcam') => {
+    const derived = computeMentalMetricsFromEmotions(data.emotions, data.emotion);
+    setResult(data);
+    setMentalMetrics(derived);
+
+    let updatedStudent = null;
+    try {
+      const saved = await api.saveFaceAnalysisLog({
+        studentId,
+        dominantEmotion: data.emotion,
+        emotions: data.emotions,
+        source
+      });
+      if (saved?.student) {
+        updatedStudent = saved.student;
+        upsertStoredStudent(saved.student);
+      }
+      setSyncNotice(`Synced to MongoDB FaceAnalysisLog for ${studentId}`);
+    } catch {
+      const cohort = loadStoredCohort();
+      const target = cohort.find((s) => s.id === studentId) || cohort[0];
+      if (target) {
+        const presence = target.mentalHealthMetrics?.iotLabPresence ?? 84;
+        const activity = target.mentalHealthMetrics?.workstationActivity ?? 82;
+        const newIot = computeMentalIoTScore({
+          attentionFocus: derived.focusIndex,
+          stressResilience: derived.stressResilience,
+          iotLabPresence: presence,
+          workstationActivity: activity
+        });
+        const mentalState = deriveMentalStateLabel(newIot, derived.stressLevel);
+        const totals = computeTotalPotentiality(target.acad, newIot, target.eval);
+        updatedStudent = {
+          ...target,
+          iot: totals.iot,
+          total: totals.total,
+          status: totals.status,
+          mentalHealthMetrics: {
+            attentionFocus: derived.focusIndex,
+            stressResilience: derived.stressResilience,
+            iotLabPresence: presence,
+            workstationActivity: activity,
+            dominantEmotion: data.emotion,
+            mentalState
+          }
+        };
+        upsertStoredStudent(updatedStudent);
+      }
+      appendStoredIotLog({
+        studentId,
+        deviceId: 'DeepFace Microservice',
+        location: 'AI Vision Check',
+        dominantEmotion: data.emotion,
+        mentalFocusScore: derived.focusIndex,
+        stressResilience: derived.stressResilience,
+        mentalPotentialityScore: updatedStudent?.iot ?? derived.mentalPotentialityScore,
+        stressLevel: derived.stressLevel,
+        status: 'Local Sync',
+        createdAt: new Date().toISOString()
+      });
+      setSyncNotice(`Synced locally for ${studentId} (MongoDB offline fallback)`);
+    }
+
+    if (onAnalysisComplete) {
+      onAnalysisComplete({ derived, data, updatedStudent });
+    }
+  };
+
   const startCamera = async () => {
     setError(null);
+    setSyncNotice('');
     setCameraLoading(true);
     setResult(null);
 
@@ -68,7 +164,6 @@ export default function FaceAnalysisWidget() {
       streamRef.current = stream;
       setIsCameraActive(true);
 
-      // Attach stream after DOM render
       setTimeout(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -77,18 +172,17 @@ export default function FaceAnalysisWidget() {
       }, 100);
     } catch (err) {
       console.warn('Browser webcam error:', err);
-      // Fallback: Try backend hardware OpenCV camera
       tryHardwareCamera();
     } finally {
       setCameraLoading(false);
     }
   };
 
-  // Capture Current Frame from Live Video & Analyze
   const captureFrameAndAnalyze = async () => {
     if (!videoRef.current) return;
     setLoading(true);
     setError(null);
+    setSyncNotice('');
 
     try {
       const video = videoRef.current;
@@ -111,7 +205,7 @@ export default function FaceAnalysisWidget() {
         try {
           const data = await api.analyzeFace(blob);
           if (data.success) {
-            setResult(data);
+            await persistAnalysisResult(data, 'webcam');
           } else {
             setError(data.error || 'DeepFace could not recognize a face in this capture.');
           }
@@ -127,7 +221,6 @@ export default function FaceAnalysisWidget() {
     }
   };
 
-  // Hardware Camera Snap (calls /face-service/camera-snap)
   const tryHardwareCamera = async () => {
     setLoading(true);
     setError(null);
@@ -135,73 +228,51 @@ export default function FaceAnalysisWidget() {
       const data = await api.snapCamera();
       if (data.success) {
         if (data.preview) setPreviewUrl(data.preview);
-        setResult(data);
+        await persistAnalysisResult(data, 'hardware_camera');
       } else {
         throw new Error(data.error || 'Hardware camera snap failed');
       }
     } catch (hwErr) {
-      // If hardware camera fails too, test with high-definition demo student face
       console.warn('Hardware camera snap failed:', hwErr);
-      loadDemoHumanFace('No active physical webcam detected. Loaded sample student face for live demonstration.');
+      loadDemoHumanFace('No active physical webcam detected. Loaded sample portrait for demonstration.');
     } finally {
       setLoading(false);
     }
   };
 
-  // Load realistic human student portrait for guaranteed demonstration
   const loadDemoHumanFace = async (noticeMsg) => {
     setLoading(true);
     setError(null);
+    setSyncNotice('');
 
     try {
-      // High-resolution realistic portrait of an engaged student
       const canvas = document.createElement('canvas');
       canvas.width = 400;
       canvas.height = 400;
       const ctx = canvas.getContext('2d');
 
-      // Gradient background
-      const grad = ctx.createLinearGradient(0, 0, 400, 400);
-      grad.addColorStop(0, '#1e293b');
-      grad.addColorStop(1, '#0f172a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 400, 400);
-
-      // Load a realistic stock student face image
       const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&h=400&q=80';
-
+      img.src = OFFLINE_PORTRAIT_SVG;
       img.onload = async () => {
         ctx.drawImage(img, 0, 0, 400, 400);
         canvas.toBlob(async (blob) => {
-          if (!blob) return;
-          setPreviewUrl(canvas.toDataURL('image/jpeg'));
-          try {
-            const data = await api.analyzeFace(blob);
-            setResult(data);
-            if (noticeMsg) setError(noticeMsg);
-          } catch (err) {
-            setError(err.message);
-          } finally {
+          if (!blob) {
             setLoading(false);
+            return;
           }
-        }, 'image/jpeg');
-      };
-
-      img.onerror = async () => {
-        // Fallback: draw structured facial landmarks
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText('Student Portrait Frame', 120, 200);
-        canvas.toBlob(async (blob) => {
-          if (!blob) return;
           setPreviewUrl(canvas.toDataURL('image/jpeg'));
           try {
             const data = await api.analyzeFace(blob);
-            setResult(data);
-          } catch (err) {
-            setError(err.message);
+            await persistAnalysisResult(data, 'upload');
+            if (noticeMsg) setError(noticeMsg);
+          } catch {
+            const offlineData = {
+              success: true,
+              emotion: 'happy',
+              emotions: { happy: 76.4, neutral: 16.2, surprise: 4.1, sad: 1.3, angry: 0.8, fear: 0.7, disgust: 0.5 }
+            };
+            await persistAnalysisResult(offlineData, 'upload');
+            setError('DeepFace service (:5001) offline — ran simulated emotion check and synced Mental Potentiality.');
           } finally {
             setLoading(false);
           }
@@ -220,6 +291,8 @@ export default function FaceAnalysisWidget() {
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file));
       setResult(null);
+      setMentalMetrics(null);
+      setSyncNotice('');
       setError(null);
     }
   };
@@ -228,11 +301,12 @@ export default function FaceAnalysisWidget() {
     if (!selectedFile) return;
     setLoading(true);
     setError(null);
+    setSyncNotice('');
 
     try {
       const data = await api.analyzeFace(selectedFile);
       if (data.success) {
-        setResult(data);
+        await persistAnalysisResult(data, 'upload');
       } else {
         setError(data.error || 'Failed to detect face.');
       }
@@ -245,8 +319,6 @@ export default function FaceAnalysisWidget() {
 
   return (
     <div className="butter-card scroll-fade-up" style={{ padding: '28px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-card)' }}>
-      
-      {/* Title Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
@@ -264,10 +336,10 @@ export default function FaceAnalysisWidget() {
           </div>
           <div>
             <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>
-              AI Facial Emotion &amp; Engagement Check
+              AI Facial Emotion &amp; Mental Potentiality Check
             </h3>
             <small style={{ color: 'var(--text-subtle)', fontSize: '0.78rem' }}>
-              DeepFace Vision Microservice (Port 5001)
+              DeepFace Vision (:5001) · Target Student: <strong>{studentId}</strong>
             </small>
           </div>
         </div>
@@ -278,14 +350,11 @@ export default function FaceAnalysisWidget() {
       </div>
 
       <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '22px' }}>
-        Click <strong>Open Live Camera</strong> to activate your webcam, capture your expression, and verify real-time emotion &amp; engagement score.
+        Capture live webcam expression or upload a photo to compute real-time <strong>Focus Index</strong>, <strong>Stress Resilience</strong>, and update the student&apos;s <strong>Mental Potentiality &amp; IoT (30%)</strong> score.
       </p>
 
-      {/* Main Viewport: Live Camera OR Image Preview OR Upload */}
       <div style={{ marginBottom: '22px' }}>
-        
         {isCameraActive ? (
-          /* Live Camera Viewfinder */
           <div style={{
             position: 'relative',
             borderRadius: '16px',
@@ -329,7 +398,6 @@ export default function FaceAnalysisWidget() {
               }}
             />
 
-            {/* In-viewfinder capture controls */}
             <div style={{
               width: '100%',
               padding: '16px',
@@ -347,7 +415,7 @@ export default function FaceAnalysisWidget() {
                 style={{ padding: '12px 26px', fontSize: '0.95rem', cursor: 'pointer' }}
               >
                 {loading ? <Loader2 size={18} className="fa-spin" /> : <Camera size={18} />}
-                <span>{loading ? 'Analyzing Facial Emotion...' : '📸 Capture & Analyze Emotion'}</span>
+                <span>{loading ? 'Analyzing Facial Emotion...' : 'Capture & Analyze Emotion'}</span>
               </button>
 
               <button
@@ -362,10 +430,7 @@ export default function FaceAnalysisWidget() {
             </div>
           </div>
         ) : (
-          /* Normal Dual Grid: Upload + Preview */
           <div style={{ display: 'grid', gridTemplateColumns: previewUrl ? 'repeat(auto-fit, minmax(240px, 1fr))' : '1fr', gap: '18px' }}>
-            
-            {/* Upload Area */}
             <label
               style={{
                 border: '2px dashed var(--border-mid)',
@@ -381,14 +446,6 @@ export default function FaceAnalysisWidget() {
                 justifyContent: 'center',
                 gap: '10px'
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = '#4f46e5';
-                e.currentTarget.style.background = 'var(--bg-accent-indigo)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'var(--border-mid)';
-                e.currentTarget.style.background = 'var(--bg-surface)';
-              }}
             >
               <input type="file" accept="image/*" onChange={handleFileChange} style={{ display: 'none' }} />
               <Upload size={30} color="#4f46e5" />
@@ -400,7 +457,6 @@ export default function FaceAnalysisWidget() {
               </small>
             </label>
 
-            {/* Preview Area */}
             {previewUrl && (
               <div style={{
                 background: 'var(--bg-surface)',
@@ -424,20 +480,15 @@ export default function FaceAnalysisWidget() {
                   }}
                 />
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-subtle)' }}>
-                  {selectedFile ? selectedFile.name : 'Webcam Capture Frame'}
+                  {selectedFile ? selectedFile.name : 'Captured Frame'}
                 </span>
               </div>
             )}
-
           </div>
         )}
-
       </div>
 
-      {/* Action Buttons Bar */}
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
-        
-        {/* Open Live Camera button */}
         {!isCameraActive && (
           <button
             type="button"
@@ -447,11 +498,10 @@ export default function FaceAnalysisWidget() {
             style={{ padding: '12px 22px', fontSize: '0.94rem', cursor: 'pointer' }}
           >
             {cameraLoading ? <Loader2 size={17} className="fa-spin" /> : <Video size={18} />}
-            <span>{cameraLoading ? 'Starting Camera...' : '📷 Open Live Camera'}</span>
+            <span>{cameraLoading ? 'Starting Camera...' : 'Open Live Camera'}</span>
           </button>
         )}
 
-        {/* If image was manually selected via upload */}
         {selectedFile && !isCameraActive && (
           <button
             type="button"
@@ -465,7 +515,6 @@ export default function FaceAnalysisWidget() {
           </button>
         )}
 
-        {/* Sample Face Fallback */}
         {!isCameraActive && (
           <button
             type="button"
@@ -473,16 +522,13 @@ export default function FaceAnalysisWidget() {
             disabled={loading}
             className="butter-btn butter-btn-secondary"
             style={{ padding: '12px 18px', fontSize: '0.88rem', cursor: 'pointer' }}
-            title="Load sample human student portrait"
           >
             <Sparkles size={16} color="#4f46e5" />
-            <span>Load Sample Face</span>
+            <span>Run Sample Mental Check</span>
           </button>
         )}
-
       </div>
 
-      {/* Error / Fallback alert */}
       {error && (
         <div style={{
           padding: '12px 16px',
@@ -494,14 +540,32 @@ export default function FaceAnalysisWidget() {
           display: 'flex',
           alignItems: 'center',
           gap: '10px',
-          marginBottom: '18px'
+          marginBottom: '16px'
         }}>
           <AlertCircle size={18} />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Analysis Results */}
+      {syncNotice && (
+        <div style={{
+          padding: '10px 14px',
+          borderRadius: '10px',
+          background: 'rgba(16, 185, 129, 0.12)',
+          border: '1px solid rgba(16, 185, 129, 0.3)',
+          color: '#10b981',
+          fontSize: '0.82rem',
+          fontWeight: '600',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          marginBottom: '16px'
+        }}>
+          <CheckCircle2 size={16} />
+          <span>{syncNotice}</span>
+        </div>
+      )}
+
       {result && (
         <div style={{
           padding: '20px',
@@ -510,27 +574,34 @@ export default function FaceAnalysisWidget() {
           border: '1px solid var(--border-accent-cyan)',
           animation: 'scrollFadeIn 0.3s ease'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
             <div>
               <span style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text-subtle)', fontWeight: '700' }}>
                 Dominant Mood / Expression
               </span>
-              <h4 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#0891b2', margin: '2px 0 0', textTransform: 'capitalize' }}>
+              <h4 style={{ fontSize: '1.45rem', fontWeight: '800', color: '#0891b2', margin: '2px 0 0', textTransform: 'capitalize' }}>
                 {result.emotion}
               </h4>
             </div>
 
-            <div style={{ textAlign: 'right' }}>
-              <span style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text-subtle)', fontWeight: '700' }}>
-                IoT Engagement Weight
-              </span>
-              <h4 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#4f46e5', margin: '2px 0 0' }}>
-                {result.emotion === 'happy' || result.emotion === 'neutral' ? '88%' : '74%'}
-              </h4>
-            </div>
+            {mentalMetrics && (
+              <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                <div>
+                  <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-subtle)', fontWeight: '700', display: 'block' }}>Focus Index</span>
+                  <strong style={{ fontSize: '1.2rem', color: '#0891b2' }}>{mentalMetrics.focusIndex}%</strong>
+                </div>
+                <div>
+                  <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-subtle)', fontWeight: '700', display: 'block' }}>Stress Resilience</span>
+                  <strong style={{ fontSize: '1.2rem', color: '#10b981' }}>{mentalMetrics.stressResilience}%</strong>
+                </div>
+                <div>
+                  <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-subtle)', fontWeight: '700', display: 'block' }}>Mental Potentiality</span>
+                  <strong style={{ fontSize: '1.2rem', color: '#4f46e5' }}>{mentalMetrics.mentalPotentialityScore}%</strong>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Breakdown bars */}
           {result.emotions && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(105px, 1fr))', gap: '10px' }}>
               {Object.entries(result.emotions).map(([emo, val]) => (
@@ -556,7 +627,6 @@ export default function FaceAnalysisWidget() {
           )}
         </div>
       )}
-
     </div>
   );
 }

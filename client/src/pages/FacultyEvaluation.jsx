@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { useTheme } from '../context/ThemeContext';
+import { api } from '../services/api';
+import { loadStoredCohort, upsertStoredStudent, deriveMentalStateLabel } from '../utils/potentiality';
 import confetti from 'canvas-confetti';
 import {
   Menu,
@@ -14,7 +16,8 @@ import {
   Cpu,
   GraduationCap,
   Sun,
-  Moon
+  Moon,
+  Lock
 } from 'lucide-react';
 
 export default function FacultyEvaluation() {
@@ -26,13 +29,39 @@ export default function FacultyEvaluation() {
   const initialStudentId = searchParams.get('student') || 'ST1001';
 
   const [studentId, setStudentId] = useState(initialStudentId);
-  const [academic, setAcademic] = useState(85);
-  const [iotActivity, setIotActivity] = useState(78);
-  const [facultyDirect, setFacultyDirect] = useState(90);
-  const [remarks, setRemarks] = useState('');
+  const initialRecord = loadStoredCohort().find((s) => s.id === initialStudentId);
+  const [academic, setAcademic] = useState(initialRecord?.acad ?? 88);
+  const [iotActivity, setIotActivity] = useState(initialRecord?.iot ?? 82.2);
+  const [facultyDirect, setFacultyDirect] = useState(initialRecord?.eval ?? 90);
+  const [remarks, setRemarks] = useState(initialRecord?.remarks || '');
   const [saved, setSaved] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
 
-  // Dynamic Calculation (40% Academics, 30% IoT Activity, 30% Faculty Direct)
+  const handleStudentChange = (nextId) => {
+    setStudentId(nextId);
+    const local = loadStoredCohort().find((s) => s.id === nextId);
+    if (local) {
+      setAcademic(local.acad);
+      setIotActivity(local.iot);
+      setFacultyDirect(local.eval);
+      setRemarks(local.remarks || '');
+    }
+  };
+
+  useEffect(() => {
+    api.getStudentMentalIot(studentId)
+      .then((res) => {
+        if (res?.student) {
+          setAcademic(res.student.acad);
+          setIotActivity(res.student.iot);
+          setFacultyDirect(res.student.eval);
+          setRemarks(res.student.remarks || '');
+        }
+      })
+      .catch(() => {});
+  }, [studentId]);
+
+  // Dynamic Calculation (40% Academics, 30% Mental Potentiality & IoT, 30% Faculty Direct)
   const academicWeight = (academic * 0.40).toFixed(1);
   const iotWeight = (iotActivity * 0.30).toFixed(1);
   const facultyWeight = (facultyDirect * 0.30).toFixed(1);
@@ -40,14 +69,49 @@ export default function FacultyEvaluation() {
 
   const getStatusBadge = (score) => {
     if (score >= 80) return { label: 'High Potential', color: 'butter-badge-emerald' };
-    if (score >= 60) return { label: 'Moderate Potential', color: 'butter-badge-amber' };
+    if (score >= 65) return { label: 'Moderate Potential', color: 'butter-badge-amber' };
     return { label: 'Needs Improvement', color: 'butter-badge-indigo' };
   };
 
   const status = getStatusBadge(totalScore);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    const existing = loadStoredCohort().find((s) => s.id === studentId);
+    const lockedIot = existing?.iot ?? iotActivity;
+    const lockedMetrics = existing?.mentalHealthMetrics || {
+      attentionFocus: Math.round(lockedIot),
+      stressResilience: Math.round(lockedIot),
+      iotLabPresence: Math.round(lockedIot),
+      workstationActivity: Math.round(lockedIot),
+      dominantEmotion: lockedIot >= 75 ? 'happy' : 'neutral',
+      mentalState: deriveMentalStateLabel(lockedIot)
+    };
+    const finalTotal = parseFloat((academic * 0.40 + lockedIot * 0.30 + facultyDirect * 0.30).toFixed(1));
+
+    upsertStoredStudent({
+      ...(existing || { id: studentId, name: studentId, roll: studentId, dept: 'MCA', sem: 3, attendance: 85 }),
+      acad: academic,
+      iot: lockedIot,
+      eval: facultyDirect,
+      total: finalTotal,
+      status: finalTotal >= 80 ? 'High' : finalTotal >= 65 ? 'Moderate' : 'Needs Improvement',
+      mentalHealthMetrics: lockedMetrics,
+      remarks
+    });
+
+    try {
+      await api.saveStudentEvaluation({
+        studentId,
+        academicScore: academic,
+        facultyDirectScore: facultyDirect,
+        remarks
+      });
+      setSaveMessage('Faculty evaluation saved to MongoDB (Mental & IoT kept read-only).');
+    } catch {
+      setSaveMessage('Faculty evaluation saved locally (Mental & IoT kept read-only).');
+    }
+
     setSaved(true);
 
     confetti({
@@ -150,7 +214,7 @@ export default function FacultyEvaluation() {
                   <label className="butter-input-label">Select Student Candidate</label>
                   <select
                     value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
+                    onChange={(e) => handleStudentChange(e.target.value)}
                     className="butter-input"
                     style={{ paddingLeft: '14px', cursor: 'pointer' }}
                   >
@@ -181,22 +245,25 @@ export default function FacultyEvaluation() {
                   />
                 </div>
 
-                {/* Slider 2: IoT Activity */}
-                <div style={{ marginBottom: '22px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                {/* Read-Only Metric 2: Mental Potentiality & IoT (Locked to AI Vision & Sensors) */}
+                <div style={{ marginBottom: '22px', padding: '14px 16px', borderRadius: '12px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.86rem', fontWeight: '600', color: 'var(--text-slider)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Cpu size={15} color="#0891b2" /> IoT Lab &amp; Attendance (Weight: 30%)
+                      <Cpu size={15} color="#0891b2" /> Mental Potentiality &amp; IoT (Weight: 30%)
                     </span>
-                    <strong style={{ color: '#0891b2', fontSize: '0.94rem' }}>{iotActivity}%</strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span className="butter-badge butter-badge-cyan" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                        <Lock size={11} /> Read-Only
+                      </span>
+                      <strong style={{ color: '#0891b2', fontSize: '0.94rem' }}>{iotActivity}%</strong>
+                    </div>
                   </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={iotActivity}
-                    onChange={(e) => setIotActivity(Number(e.target.value))}
-                    className="potentia-slider"
-                  />
+                  <div className="butter-progress" style={{ height: '7px' }}>
+                    <div className="butter-progress-bar" style={{ width: `${Math.min(100, Math.max(4, iotActivity))}%`, background: '#0891b2' }}></div>
+                  </div>
+                  <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem', display: 'block', marginTop: '6px' }}>
+                    Auto-computed from DeepFace AI Vision &amp; IoT lab sensors — cannot be manually edited by admin/faculty.
+                  </small>
                 </div>
 
                 {/* Slider 3: Faculty Direct Evaluation */}
@@ -256,7 +323,7 @@ export default function FacultyEvaluation() {
                   justifyContent: 'center'
                 }}>
                   <CheckCircle2 size={17} />
-                  <span>Evaluation record successfully committed to MongoDB!</span>
+                  <span>{saveMessage || 'Evaluation record saved!'}</span>
                 </div>
               )}
             </div>
@@ -295,7 +362,7 @@ export default function FacultyEvaluation() {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                    <span>• IoT Activity: 30% × {iotActivity}</span>
+                    <span>• Mental &amp; IoT: 30% × {iotActivity}</span>
                     <strong style={{ color: '#0891b2' }}>{iotWeight}%</strong>
                   </div>
 

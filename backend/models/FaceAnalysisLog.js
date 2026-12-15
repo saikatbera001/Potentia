@@ -31,6 +31,24 @@ const faceAnalysisLogSchema = new mongoose.Schema(
             enum: ["High", "Moderate", "Low"],
             default: "Moderate"
         },
+        focusIndex: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: 80
+        },
+        stressIndex: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: 18
+        },
+        mentalPotentialityScore: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: 80
+        },
         source: {
             type: String,
             enum: ["webcam", "hardware_camera", "upload"],

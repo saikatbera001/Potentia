@@ -1,7 +1,20 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
+import {
+  FacultyIotMentalStreamView,
+  FacultyEvaluationMatrixView,
+  FacultyReportsView
+} from '../components/FacultyMentalIoTPanel';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { api } from '../services/api';
+import {
+  computeFacultyRubricScore,
+  computeTotalPotentiality,
+  loadStoredCohort,
+  saveStoredCohort,
+  upsertStoredStudent
+} from '../utils/potentiality';
 import confetti from 'canvas-confetti';
 import {
   Menu,
@@ -89,11 +102,11 @@ export default function FacultyDashboard() {
   const [addStudentModalOpen, setAddStudentModalOpen] = useState(false);
   const [uploadMarksModalOpen, setUploadMarksModalOpen] = useState(false);
 
-  // Slide-Over Evaluation Drawer State
+  // Slide-Over Evaluation Drawer State (Faculty 5-Pillar Rubric only; Mental & IoT is read-only)
   const [evalDrawerOpen, setEvalDrawerOpen] = useState(false);
   const [evalStudent, setEvalStudent] = useState(null);
   
-  // 5-Pillar Rubric Scores for Drawer
+  // 5-Pillar Rubric Scores for Drawer (30% Pillar)
   const [rubricTech, setRubricTech] = useState(85);
   const [rubricComm, setRubricComm] = useState(80);
   const [rubricDisc, setRubricDisc] = useState(90);
@@ -102,16 +115,19 @@ export default function FacultyDashboard() {
   const [evalRemarks, setEvalRemarks] = useState('');
   const [evalSaved, setEvalSaved] = useState(false);
 
-  // Initial Student Dataset with Attendance and Mentor Info
-  const [students, setStudents] = useState([
-    { id: 'ST1001', roll: '18771025001', name: 'Rahul Sharma', dept: 'MCA', sem: 3, attendance: 92, mentor: 'Prof. Aripra Biswas', isMyMentee: true, acad: 88, iot: 82, eval: 90, total: 86.8, status: 'High' },
-    { id: 'ST1002', roll: '18771025002', name: 'Priya Singh', dept: 'MCA', sem: 3, attendance: 95, mentor: 'Prof. Aripra Biswas', isMyMentee: true, acad: 92, iot: 85, eval: 94, total: 90.5, status: 'High' },
-    { id: 'ST1003', roll: '18771025003', name: 'Amit Roy', dept: 'CSE', sem: 3, attendance: 71, mentor: 'Dr. S. K. Roy', isMyMentee: false, acad: 74, iot: 68, eval: 75, total: 72.5, status: 'Moderate' },
-    { id: 'ST1004', roll: '18771025004', name: 'Sneha Patel', dept: 'IT', sem: 3, attendance: 88, mentor: 'Prof. Aripra Biswas', isMyMentee: true, acad: 81, iot: 79, eval: 84, total: 81.3, status: 'High' },
-    { id: 'ST1005', roll: '18771025005', name: 'Vikram Das', dept: 'MCA', sem: 3, attendance: 64, mentor: 'Prof. M. Chatterjee', isMyMentee: false, acad: 65, iot: 60, eval: 70, total: 65.0, status: 'Moderate' },
-    { id: 'ST1006', roll: '18771025006', name: 'Ananya Bose', dept: 'CSE', sem: 3, attendance: 98, mentor: 'Prof. Aripra Biswas', isMyMentee: true, acad: 95, iot: 91, eval: 96, total: 94.1, status: 'High' },
-    { id: 'ST1007', roll: '18771025007', name: 'Rohan Mehra', dept: 'IT', sem: 3, attendance: 58, mentor: 'Prof. Aripra Biswas', isMyMentee: true, acad: 58, iot: 62, eval: 60, total: 59.8, status: 'Needs Improvement' }
-  ]);
+  // Cohort Dataset synced with MongoDB + localStorage fallback
+  const [students, setStudents] = useState(() => loadStoredCohort());
+
+  useEffect(() => {
+    api.getMentalIotStudents()
+      .then((res) => {
+        if (Array.isArray(res?.students) && res.students.length > 0) {
+          setStudents(res.students);
+          saveStoredCohort(res.students);
+        }
+      })
+      .catch(() => { /* offline fallback already loaded */ });
+  }, []);
 
   // Form State for Add Student Modal
   const [newStudentForm, setNewStudentForm] = useState({
@@ -123,16 +139,16 @@ export default function FacultyDashboard() {
     attendance: 85
   });
 
-  // Calculate Weighted Faculty Score from 5 Rubrics
-  const calculatedFacultyScore = (
-    rubricTech * 0.25 +
-    rubricComm * 0.20 +
-    rubricDisc * 0.20 +
-    rubricPart * 0.15 +
-    rubricProj * 0.20
-  ).toFixed(1);
+  // Calculate Weighted Faculty Score from 5 Rubrics (30%)
+  const calculatedFacultyScore = computeFacultyRubricScore({
+    technical: rubricTech,
+    communication: rubricComm,
+    discipline: rubricDisc,
+    participation: rubricPart,
+    projectViva: rubricProj
+  }).toFixed(1);
 
-  // Recalculate Total Potentiality (Academic 40% + IoT 30% + Faculty 30%)
+  // Recalculate Total Potentiality (Academic 40% + Read-Only Mental & IoT 30% + Faculty 30%)
   const previewTotalScore = evalStudent
     ? (
         evalStudent.acad * 0.40 +
@@ -342,22 +358,29 @@ export default function FacultyDashboard() {
   };
 
   // Save Gradebook and auto-recalculate Academic 40% into Potentiality Index!
-  const handleSaveGradebook = () => {
-    setStudents(prev => prev.map(st => {
+  const handleSaveGradebook = async () => {
+    const nextStudents = students.map(st => {
       const g = gradebook.find(item => item.id === st.id);
       if (g) {
-        const newAcad = g.total;
-        const newTotal = parseFloat((newAcad * 0.40 + st.iot * 0.30 + st.eval * 0.30).toFixed(1));
-        const newStatus = newTotal >= 80 ? 'High' : newTotal >= 65 ? 'Moderate' : 'Needs Improvement';
+        const totals = computeTotalPotentiality(g.total, st.iot, st.eval);
         return {
           ...st,
-          acad: newAcad,
-          total: newTotal,
-          status: newStatus
+          acad: totals.acad,
+          total: totals.total,
+          status: totals.status
         };
       }
       return st;
-    }));
+    });
+    setStudents(nextStudents);
+    saveStoredCohort(nextStudents);
+    for (const st of nextStudents) {
+      api.saveStudentEvaluation({
+        studentId: st.id,
+        academicScore: st.acad,
+        recordIotSnapshot: false
+      }).catch(() => {});
+    }
     setBulkActionSuccess('Gradebook saved. All scores auto-recalculated into Academic (40%) Potentiality.');
     confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
     setTimeout(() => setBulkActionSuccess(''), 3500);
@@ -397,23 +420,25 @@ export default function FacultyDashboard() {
     setTimeout(() => setBulkActionSuccess(''), 3500);
   };
 
-  // Open Evaluation Drawer for a specific student
+  // Open Evaluation Drawer for a specific student (Faculty 5-Pillar Rubric only)
   const openEvaluationDrawer = (student = null) => {
     const target = student || filteredStudents[0];
     if (!target) return;
     setEvalStudent(target);
-    setRubricTech(target.eval || 85);
-    setRubricComm(80);
-    setRubricDisc(target.attendance >= 75 ? 90 : 65);
-    setRubricPart(85);
-    setRubricProj(target.acad >= 80 ? 90 : 70);
-    setEvalRemarks(`Student demonstrates consistent engagement in ${target.dept} laboratory sessions.`);
+
+    const rub = target.facultyRubric || {};
+    setRubricTech(rub.technical ?? (target.eval || 85));
+    setRubricComm(rub.communication ?? 80);
+    setRubricDisc(rub.discipline ?? (target.attendance >= 75 ? 90 : 65));
+    setRubricPart(rub.participation ?? 85);
+    setRubricProj(rub.projectViva ?? (target.acad >= 80 ? 90 : 70));
+    setEvalRemarks(target.remarks || `Student demonstrates consistent engagement in ${target.dept} laboratory sessions.`);
     setEvalSaved(false);
     setEvalDrawerOpen(true);
   };
 
-  // Handle Save Evaluation
-  const handleSaveEvaluation = (e) => {
+  // Handle Save Evaluation (Persists Faculty Rubric only; Mental Fitness & IoT stays locked)
+  const handleSaveEvaluation = async (e) => {
     e.preventDefault();
     if (!evalStudent) return;
 
@@ -421,17 +446,47 @@ export default function FacultyDashboard() {
     const updatedTotal = parseFloat(previewTotalScore);
     const updatedStatus = updatedTotal >= 80 ? 'High' : updatedTotal >= 65 ? 'Moderate' : 'Needs Improvement';
 
-    setStudents(prev => prev.map(s => {
-      if (s.id === evalStudent.id) {
-        return {
-          ...s,
-          eval: updatedScore,
-          total: updatedTotal,
-          status: updatedStatus
-        };
+    const facultyRubric = {
+      technical: rubricTech,
+      communication: rubricComm,
+      discipline: rubricDisc,
+      participation: rubricPart,
+      projectViva: rubricProj
+    };
+
+    const localUpdated = {
+      ...evalStudent,
+      eval: updatedScore,
+      total: updatedTotal,
+      status: updatedStatus,
+      facultyRubric,
+      remarks: evalRemarks
+    };
+
+    setStudents(prev => prev.map(s => (s.id === evalStudent.id ? localUpdated : s)));
+    upsertStoredStudent(localUpdated);
+
+    try {
+      const res = await api.saveStudentEvaluation({
+        studentId: evalStudent.id,
+        studentName: evalStudent.name,
+        rollNumber: evalStudent.roll,
+        department: evalStudent.dept,
+        semester: evalStudent.sem,
+        attendance: evalStudent.attendance,
+        mentorName: evalStudent.mentor,
+        academicScore: evalStudent.acad,
+        facultyRubric,
+        remarks: evalRemarks
+      });
+      if (res?.student) {
+        setStudents(prev => prev.map(s => (s.id === res.student.id ? res.student : s)));
+        upsertStoredStudent(res.student);
       }
-      return s;
-    }));
+      setBulkActionSuccess(`Faculty Rubric synced to MongoDB for ${evalStudent.name} (${updatedTotal}%). Mental Fitness kept read-only.`);
+    } catch {
+      setBulkActionSuccess(`Faculty Rubric updated locally for ${evalStudent.name} (${updatedTotal}%). Mental Fitness kept read-only.`);
+    }
 
     setEvalSaved(true);
     confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
@@ -439,7 +494,7 @@ export default function FacultyDashboard() {
     setTimeout(() => {
       setEvalSaved(false);
       setEvalDrawerOpen(false);
-    }, 1200);
+    }, 1100);
   };
 
   // Handle Add Student
@@ -448,6 +503,7 @@ export default function FacultyDashboard() {
     if (!newStudentForm.name || !newStudentForm.roll) return;
 
     const newId = `ST${1000 + students.length + 1}`;
+    const totals = computeTotalPotentiality(80, 80, 80);
     const newStudent = {
       id: newId,
       roll: newStudentForm.roll,
@@ -457,14 +513,37 @@ export default function FacultyDashboard() {
       attendance: Number(newStudentForm.attendance),
       mentor: newStudentForm.mentor,
       isMyMentee: newStudentForm.mentor.toLowerCase().includes('aripra'),
-      acad: 80,
-      iot: 75,
-      eval: 80,
-      total: (80 * 0.4 + 75 * 0.3 + 80 * 0.3).toFixed(1),
-      status: 'High'
+      acad: totals.acad,
+      iot: totals.iot,
+      eval: totals.eval,
+      total: totals.total,
+      status: totals.status,
+      mentalHealthMetrics: {
+        attentionFocus: 80,
+        stressResilience: 80,
+        iotLabPresence: 80,
+        workstationActivity: 80,
+        dominantEmotion: 'neutral',
+        mentalState: 'Balanced'
+      },
+      facultyRubric: { technical: 80, communication: 80, discipline: 80, participation: 80, projectViva: 80 }
     };
 
-    setStudents([newStudent, ...students]);
+    const next = [newStudent, ...students];
+    setStudents(next);
+    saveStoredCohort(next);
+    api.saveStudentEvaluation({
+      studentId: newStudent.id,
+      studentName: newStudent.name,
+      rollNumber: newStudent.roll,
+      department: newStudent.dept,
+      semester: newStudent.sem,
+      attendance: newStudent.attendance,
+      mentorName: newStudent.mentor,
+      academicScore: newStudent.acad,
+      mentalHealthMetrics: newStudent.mentalHealthMetrics,
+      facultyRubric: newStudent.facultyRubric
+    }).catch(() => {});
     setAddStudentModalOpen(false);
     setNewStudentForm({ name: '', roll: '', dept: 'MCA', sem: 3, mentor: facultyName, attendance: 85 });
     setBulkActionSuccess(`Student ${newStudent.name} enrolled successfully.`);
@@ -999,7 +1078,7 @@ export default function FacultyDashboard() {
                       <th style={{ padding: '12px 14px' }}>Attendance</th>
                       <th style={{ padding: '12px 14px' }}>Mentor</th>
                       <th style={{ padding: '12px 14px' }}>Academic (40%)</th>
-                      <th style={{ padding: '12px 14px' }}>IoT (30%)</th>
+                      <th style={{ padding: '12px 14px' }}>Mental &amp; IoT (30%)</th>
                       <th style={{ padding: '12px 14px' }}>Faculty (30%)</th>
                       <th style={{ padding: '12px 14px' }}>Total Potentiality</th>
                       <th style={{ padding: '12px 14px' }}>Status</th>
@@ -1074,7 +1153,16 @@ export default function FacultyDashboard() {
                           </td>
 
                           <td style={{ padding: '14px', color: 'var(--text-muted)', fontWeight: '600' }}>{st.acad}%</td>
-                          <td style={{ padding: '14px', color: '#0891b2', fontWeight: '600' }}>{st.iot}%</td>
+                          <td style={{ padding: '14px' }}>
+                            <strong style={{ color: '#0891b2', fontWeight: '700', display: 'block' }}>{st.iot}%</strong>
+                            <small style={{
+                              fontSize: '0.68rem',
+                              fontWeight: '700',
+                              color: st.iot >= 80 ? '#10b981' : st.iot >= 68 ? '#0891b2' : '#f43f5e'
+                            }}>
+                              {st.mentalHealthMetrics?.mentalState || (st.iot >= 80 ? 'Focused' : st.iot >= 68 ? 'Balanced' : 'Needs Support')}
+                            </small>
+                          </td>
                           <td style={{ padding: '14px', color: '#7c3aed', fontWeight: '600' }}>{st.eval}%</td>
                           
                           <td style={{ padding: '14px' }}>
@@ -1090,7 +1178,7 @@ export default function FacultyDashboard() {
                             </span>
                           </td>
 
-                          {/* Action: Opens the Slide-Over Drawer */}
+                          {/* Action: Opens the Slide-Over Faculty Rubric Drawer */}
                           <td style={{ padding: '14px', textAlign: 'right' }}>
                             <button
                               onClick={() => openEvaluationDrawer(st)}
@@ -1719,6 +1807,39 @@ export default function FacultyDashboard() {
             </div>
           )}
 
+          {/* EVALUATION MATRIX VIEW */}
+          {activeTab === 'evaluation' && (
+            <FacultyEvaluationMatrixView
+              students={filteredStudents}
+              onOpenDrawer={(st) => openEvaluationDrawer(st)}
+            />
+          )}
+
+          {/* IOT & MENTAL POTENTIALITY STREAM VIEW */}
+          {activeTab === 'iot' && (
+            <FacultyIotMentalStreamView
+              students={students}
+              onStudentUpdated={(updated) => {
+                setStudents(prev => prev.map(s => (s.id === updated.id ? updated : s)));
+              }}
+              onNotify={(msg) => {
+                setBulkActionSuccess(msg);
+                setTimeout(() => setBulkActionSuccess(''), 3500);
+              }}
+            />
+          )}
+
+          {/* REPORTS VIEW */}
+          {activeTab === 'reports' && (
+            <FacultyReportsView
+              students={students}
+              onNotify={(msg) => {
+                setBulkActionSuccess(msg);
+                setTimeout(() => setBulkActionSuccess(''), 3500);
+              }}
+            />
+          )}
+
           {/* SETTINGS VIEW */}
           {activeTab === 'settings' && (
             <div className="butter-card" style={{ padding: '28px', borderRadius: '18px', marginBottom: '32px' }}>
@@ -1856,33 +1977,63 @@ export default function FacultyDashboard() {
 
                 {/* Live Potentiality Recalculation Preview Banner */}
                 <div style={{
-                  padding: '16px',
+                  padding: '14px 16px',
                   borderRadius: '12px',
                   background: 'rgba(79, 70, 229, 0.08)',
                   border: '1px solid rgba(79, 70, 229, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between'
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: '10px',
+                  textAlign: 'center'
                 }}>
                   <div>
-                    <span style={{ fontSize: '0.72rem', color: '#4f46e5', fontWeight: '700', textTransform: 'uppercase' }}>
-                      New Faculty Score (30%)
+                    <span style={{ fontSize: '0.68rem', color: '#0891b2', fontWeight: '700', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Lock size={10} /> Mental &amp; IoT (30%)
                     </span>
-                    <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#4f46e5' }}>
+                    <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0891b2' }}>
+                      {evalStudent.iot}%
+                    </div>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: '0.68rem', color: '#4f46e5', fontWeight: '700', textTransform: 'uppercase' }}>
+                      Faculty (30%)
+                    </span>
+                    <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#4f46e5' }}>
                       {calculatedFacultyScore}%
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase' }}>
-                      Updated Potentiality Index
+                  <div>
+                    <span style={{ fontSize: '0.68rem', color: 'var(--text-subtle)', fontWeight: '700', textTransform: 'uppercase' }}>
+                      Total Potentiality
                     </span>
-                    <div style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--text-main)' }}>
+                    <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--text-main)' }}>
                       {previewTotalScore}%
                     </div>
                   </div>
                 </div>
 
-                {/* Rubric Sliders */}
+                {/* Read-Only Mental Fitness Lock Notice */}
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: '10px',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-muted)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Lock size={15} color="#0891b2" />
+                    <span>
+                      <strong>Mental Fitness ({evalStudent.mentalHealthMetrics?.mentalState || 'Balanced'})</strong> is locked &amp; synced only via DeepFace AI and IoT sensors.
+                    </span>
+                  </div>
+                </div>
+
+                {/* 5-Pillar Faculty Rubric Sliders */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   
                   {/* Rubric 1 */}

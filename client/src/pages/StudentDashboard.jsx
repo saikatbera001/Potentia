@@ -3,6 +3,16 @@ import Sidebar from '../components/Sidebar';
 import FaceAnalysisWidget from '../components/FaceAnalysisWidget';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { api } from '../services/api';
+import {
+  loadStoredCohort,
+  loadStoredIotLogs,
+  appendStoredIotLog,
+  upsertStoredStudent,
+  computeMentalIoTScore,
+  computeTotalPotentiality,
+  deriveMentalStateLabel
+} from '../utils/potentiality';
 import {
   Menu,
   Sparkles,
@@ -263,11 +273,121 @@ export default function StudentDashboard() {
 
   const curSubject = subjectsList.find(s => s.id === selectedSubjectId) || subjectsList[0];
 
-  // Metrics
-  const academicScore = 88;
-  const iotScore = 76;
-  const facultyScore = 91;
+  // Map demo portal profile to cohort record ST1001 if using default demo ID
+  const telemetryId = studentId === 'STU-2024-042' ? 'ST1001' : studentId;
+
+  const initialCohortStudent = (() => {
+    const list = loadStoredCohort();
+    return list.find((s) => s.id === telemetryId) || list[0];
+  })();
+
+  const [academicScore, setAcademicScore] = useState(initialCohortStudent?.acad ?? 88);
+  const [iotScore, setIotScore] = useState(initialCohortStudent?.iot ?? 82.2);
+  const [facultyScore, setFacultyScore] = useState(initialCohortStudent?.eval ?? 90);
+  const [mentalMetrics, setMentalMetrics] = useState(
+    initialCohortStudent?.mentalHealthMetrics || {
+      attentionFocus: 84,
+      stressResilience: 82,
+      iotLabPresence: 82,
+      workstationActivity: 80,
+      dominantEmotion: 'happy',
+      mentalState: 'Balanced'
+    }
+  );
+  const [iotLogs, setIotLogs] = useState(() => loadStoredIotLogs());
+  const [iotPingNotice, setIotPingNotice] = useState('');
+
+  useEffect(() => {
+    api.getStudentMentalIot(telemetryId)
+      .then((res) => {
+        if (res?.student) {
+          setAcademicScore(res.student.acad);
+          setIotScore(res.student.iot);
+          setFacultyScore(res.student.eval);
+          if (res.student.mentalHealthMetrics) {
+            setMentalMetrics(res.student.mentalHealthMetrics);
+          }
+          upsertStoredStudent(res.student);
+        }
+        if (Array.isArray(res?.iotLogs) && res.iotLogs.length > 0) {
+          setIotLogs(res.iotLogs);
+        }
+      })
+      .catch(() => { /* offline fallback uses localStorage cohort */ });
+  }, [telemetryId]);
+
   const potentialityScore = (academicScore * 0.4 + iotScore * 0.3 + facultyScore * 0.3).toFixed(1);
+
+  const handleSimulateStudentIotPing = async () => {
+    const nextFocus = Math.min(98, (mentalMetrics.attentionFocus ?? 82) + 3);
+    const nextPresence = Math.min(99, (mentalMetrics.iotLabPresence ?? 84) + 3);
+    const nextResilience = Math.min(98, (mentalMetrics.stressResilience ?? 82) + 2);
+    const nextActivity = Math.min(98, (mentalMetrics.workstationActivity ?? 80) + 3);
+
+    const payload = {
+      studentId: telemetryId,
+      deviceId: 'NodeMCU-ESP32 #04',
+      location: 'MCA Lab 302 - Seat B12',
+      sessionType: 'lab_session',
+      attentionScore: nextFocus,
+      activityScore: nextActivity,
+      mentalFocusScore: nextFocus,
+      stressResilience: nextResilience,
+      iotLabPresence: nextPresence,
+      dominantEmotion: mentalMetrics.dominantEmotion || 'happy'
+    };
+
+    try {
+      const res = await api.recordIoTPing(payload);
+      if (res?.student) {
+        setIotScore(res.student.iot);
+        setMentalMetrics(res.student.mentalHealthMetrics);
+        upsertStoredStudent(res.student);
+      }
+      if (res?.iotLog) {
+        setIotLogs((prev) => [res.iotLog, ...prev].slice(0, 15));
+      }
+      setIotPingNotice(`ESP32 + RFID telemetry synced to MongoDB (Mental & IoT: ${res?.student?.iot ?? iotScore}%).`);
+    } catch {
+      const nextIot = computeMentalIoTScore({
+        attentionFocus: nextFocus,
+        stressResilience: nextResilience,
+        iotLabPresence: nextPresence,
+        workstationActivity: nextActivity
+      });
+      const nextState = deriveMentalStateLabel(nextIot, 'Low');
+      const nextMetrics = {
+        ...mentalMetrics,
+        attentionFocus: nextFocus,
+        stressResilience: nextResilience,
+        iotLabPresence: nextPresence,
+        workstationActivity: nextActivity,
+        mentalState: nextState
+      };
+      setIotScore(nextIot);
+      setMentalMetrics(nextMetrics);
+      const totals = computeTotalPotentiality(academicScore, nextIot, facultyScore);
+      upsertStoredStudent({
+        ...(initialCohortStudent || { id: telemetryId, name: studentName }),
+        id: telemetryId,
+        acad: totals.acad,
+        iot: totals.iot,
+        eval: totals.eval,
+        total: totals.total,
+        status: totals.status,
+        mentalHealthMetrics: nextMetrics
+      });
+      setIotLogs(appendStoredIotLog({
+        ...payload,
+        mentalPotentialityScore: nextIot,
+        stressLevel: 'Low',
+        status: 'Online',
+        createdAt: new Date().toISOString()
+      }));
+      setIotPingNotice(`ESP32 + RFID lab ping recorded locally (Mental & IoT: ${nextIot}%).`);
+    }
+    setTimeout(() => setIotPingNotice(''), 3500);
+  };
 
   return (
     <div className="app-shell">
@@ -467,10 +587,17 @@ export default function StudentDashboard() {
                     </div>
                     <span className="butter-badge butter-badge-cyan">Weight 30%</span>
                   </div>
-                  <span style={{ fontSize: '0.82rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>IoT Activity &amp; Attendance</span>
-                  <div style={{ fontSize: '2rem', fontWeight: '800', color: '#0891b2', margin: '4px 0 12px' }}>{iotScore}%</div>
+                  <span style={{ fontSize: '0.82rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Mental Potentiality &amp; IoT</span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', margin: '4px 0 12px' }}>
+                    <span style={{ fontSize: '2rem', fontWeight: '800', color: '#0891b2' }}>{iotScore}%</span>
+                    <span className="butter-badge butter-badge-emerald" style={{ fontSize: '0.72rem', padding: '2px 9px' }}>
+                      {mentalMetrics.mentalState || 'Balanced'}
+                    </span>
+                  </div>
                   <div className="butter-progress"><div className="butter-progress-bar" style={{ width: `${iotScore}%`, background: 'linear-gradient(90deg, #0891b2, #2563eb)' }}></div></div>
-                  <small style={{ color: '#64748b', fontSize: '0.78rem', display: 'block', marginTop: '10px' }}>Lab sensors, RFID entrance, and classroom attention tracking</small>
+                  <small style={{ color: '#64748b', fontSize: '0.78rem', display: 'block', marginTop: '10px' }}>
+                    Focus {mentalMetrics.attentionFocus}% · Resilience {mentalMetrics.stressResilience}% · Lab RFID {mentalMetrics.iotLabPresence}%
+                  </small>
                 </div>
 
                 <div className="butter-card" style={{ padding: '24px' }}>
@@ -1707,10 +1834,10 @@ export default function StudentDashboard() {
                     </div>
                     <span className="butter-badge butter-badge-cyan">Live Sync</span>
                   </div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Attention Level</span>
-                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#0891b2', margin: '4px 0 8px' }}>84.2%</div>
-                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '84.2%', background: '#0891b2' }}></div></div>
-                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>High focused engagement detected</small>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Attention &amp; Mental Focus</span>
+                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#0891b2', margin: '4px 0 8px' }}>{mentalMetrics.attentionFocus}%</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: `${mentalMetrics.attentionFocus}%`, background: '#0891b2' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Mental Potentiality &amp; IoT Composite: {iotScore}%</small>
                 </div>
 
                 <div className="butter-card" style={{ padding: '22px' }}>
@@ -1721,9 +1848,9 @@ export default function StudentDashboard() {
                     <span className="butter-badge butter-badge-indigo">Sensor Active</span>
                   </div>
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>IoT Presence &amp; RFID</span>
-                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#4f46e5', margin: '4px 0 8px' }}>96.0%</div>
-                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '96%', background: '#4f46e5' }}></div></div>
-                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Lab 302 entrance verified at 09:12 AM</small>
+                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#4f46e5', margin: '4px 0 8px' }}>{mentalMetrics.iotLabPresence}%</div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: `${mentalMetrics.iotLabPresence}%`, background: '#4f46e5' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Lab 302 RFID &amp; ESP32 occupancy active</small>
                 </div>
 
                 <div className="butter-card" style={{ padding: '22px' }}>
@@ -1731,42 +1858,81 @@ export default function StudentDashboard() {
                     <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#ecfdf5', border: '1px solid #a7f3d0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
                       <Smile size={20} />
                     </div>
-                    <span className="butter-badge butter-badge-emerald">Optimal</span>
+                    <span className="butter-badge butter-badge-emerald">{mentalMetrics.mentalState || 'Optimal'}</span>
                   </div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Dominant Emotion</span>
-                  <div style={{ fontSize: '1.8rem', fontWeight: '800', color: '#10b981', margin: '4px 0 8px' }}>Neutral / Confident</div>
-                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: '91%', background: '#10b981' }}></div></div>
-                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Zero stress spikes during lecture</small>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.6px', fontWeight: '700' }}>Dominant Emotion &amp; Calm</span>
+                  <div style={{ fontSize: '1.65rem', fontWeight: '800', color: '#10b981', margin: '4px 0 8px', textTransform: 'capitalize' }}>
+                    {mentalMetrics.dominantEmotion || 'happy'} ({mentalMetrics.stressResilience}%)
+                  </div>
+                  <div className="butter-progress"><div className="butter-progress-bar" style={{ width: `${mentalMetrics.stressResilience}%`, background: '#10b981' }}></div></div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.76rem', display: 'block', marginTop: '8px' }}>Stress resilience from DeepFace telemetry</small>
                 </div>
               </div>
 
               {/* Embedded AI Vision Feature */}
               <div style={{ marginBottom: '32px' }}>
-                <FaceAnalysisWidget />
+                <FaceAnalysisWidget
+                  studentId={telemetryId}
+                  onAnalysisComplete={({ derived, data, updatedStudent }) => {
+                    if (updatedStudent) {
+                      setIotScore(updatedStudent.iot);
+                      if (updatedStudent.mentalHealthMetrics) {
+                        setMentalMetrics(updatedStudent.mentalHealthMetrics);
+                      }
+                    } else if (derived) {
+                      const nextIot = computeMentalIoTScore({
+                        attentionFocus: derived.focusIndex,
+                        stressResilience: derived.stressResilience,
+                        iotLabPresence: mentalMetrics.iotLabPresence,
+                        workstationActivity: mentalMetrics.workstationActivity
+                      });
+                      setIotScore(nextIot);
+                      setMentalMetrics((prev) => ({
+                        ...prev,
+                        attentionFocus: derived.focusIndex,
+                        stressResilience: derived.stressResilience,
+                        dominantEmotion: data?.emotion || prev.dominantEmotion,
+                        mentalState: deriveMentalStateLabel(nextIot, derived.stressLevel)
+                      }));
+                    }
+                    setIotLogs(loadStoredIotLogs());
+                  }}
+                />
               </div>
 
               {/* IoT Live Sensor Feed Logs */}
               <div className="butter-card" style={{ padding: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <Activity size={18} color="#0891b2" />
                     <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
-                      IoT Hardware Stream Telemetry
+                      IoT Hardware &amp; Mental Telemetry Stream
                     </h3>
                   </div>
-                  <span className="butter-badge butter-badge-cyan" style={{ fontSize: '0.72rem' }}>
-                    Port 5001 &amp; MQTT Active
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={handleSimulateStudentIotPing}
+                      className="butter-btn butter-btn-primary"
+                      style={{ padding: '7px 14px', fontSize: '0.78rem', cursor: 'pointer' }}
+                    >
+                      Simulate ESP32 / RFID Check-In
+                    </button>
+                    <span className="butter-badge butter-badge-cyan" style={{ fontSize: '0.72rem' }}>
+                      Port 5001 &amp; IoT Active
+                    </span>
+                  </div>
                 </div>
 
+                {iotPingNotice && (
+                  <div style={{ padding: '10px 14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10b981', fontSize: '0.82rem', fontWeight: '600', marginBottom: '14px' }}>
+                    {iotPingNotice}
+                  </div>
+                )}
+
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {[
-                    { node: 'NodeMCU-ESP32 #04', location: 'MCA Lab 302 - Seat B12', metric: 'Seat Occupancy Sensor: ACTIVE', time: 'Just now', status: 'Online' },
-                    { node: 'RFID Reader Door Gateway', location: 'Main Computing Block Entrance', metric: `Card ${studentId} Checked In`, time: '09:12 AM', status: 'Verified' },
-                    { node: 'Ambient Sensor Array', location: 'Classroom C4', metric: 'Lux: 480lx • Temp: 22.4°C • CO2: 410ppm', time: '10 mins ago', status: 'Normal' },
-                    { node: 'DeepFace Microservice', location: 'Python Core Vision (Port 5001)', metric: 'Expression Engagement: 88.4%', time: '14 mins ago', status: 'Synced' },
-                  ].map((log, i) => (
-                    <div key={i} style={{
+                  {iotLogs.slice(0, 6).map((log, i) => (
+                    <div key={log._id || i} style={{
                       padding: '12px 16px',
                       borderRadius: '12px',
                       background: 'var(--bg-surface)',
@@ -1778,12 +1944,20 @@ export default function StudentDashboard() {
                       gap: '10px'
                     }}>
                       <div>
-                        <strong style={{ color: 'var(--text-main)', fontSize: '0.88rem', display: 'block' }}>{log.node}</strong>
-                        <small style={{ color: 'var(--text-subtle)', fontSize: '0.76rem' }}>{log.location} • {log.metric}</small>
+                        <strong style={{ color: 'var(--text-main)', fontSize: '0.88rem', display: 'block' }}>
+                          {log.deviceId || 'NodeMCU-ESP32 #04'} ({log.studentId || telemetryId})
+                        </strong>
+                        <small style={{ color: 'var(--text-subtle)', fontSize: '0.76rem' }}>
+                          {log.location || 'MCA Lab 302'} • Focus: {log.mentalFocusScore ?? log.attentionScore ?? 84}% • Resilience: {log.stressResilience ?? 82}% • Mood: {log.dominantEmotion || 'neutral'}
+                        </small>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <span className="butter-badge butter-badge-emerald" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>{log.status}</span>
-                        <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem', display: 'block', marginTop: '2px' }}>{log.time}</small>
+                        <span className="butter-badge butter-badge-emerald" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>
+                          {log.status || 'Synced'} · {log.mentalPotentialityScore ?? iotScore}%
+                        </span>
+                        <small style={{ color: 'var(--text-subtle)', fontSize: '0.74rem', display: 'block', marginTop: '2px' }}>
+                          {log.createdAt ? new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now'}
+                        </small>
                       </div>
                     </div>
                   ))}

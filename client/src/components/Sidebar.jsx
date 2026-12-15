@@ -40,7 +40,7 @@ export default function Sidebar({ isOpen, onClose, activeTab, onSelectTab }) {
     { key: 'evaluation', to: '/faculty/dashboard#evaluation', label: 'Student Evaluation', icon: ClipboardCheck },
     { key: 'students', to: '/faculty/dashboard#students', label: 'Students', icon: Users },
     { key: 'mentorship', to: '/faculty/dashboard#mentorship', label: 'Mentorship', icon: UserCheck },
-    { key: 'iot', to: '/faculty/dashboard#iot', label: 'IoT Activity Stream', icon: Cpu },
+    { key: 'iot', to: '/faculty/dashboard#iot', label: 'IoT & Mental Potentiality', icon: Cpu },
     { key: 'reports', to: '/faculty/dashboard#reports', label: 'Potentiality Reports', icon: BarChart3 },
     { key: 'alerts', to: '/faculty/dashboard#alerts', label: 'Alerts & Tasks', icon: AlertTriangle },
     { key: 'settings', to: '/faculty/dashboard#settings', label: 'Settings', icon: Settings },

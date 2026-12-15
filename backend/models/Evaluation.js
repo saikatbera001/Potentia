@@ -5,21 +5,52 @@ const evaluationSchema = new mongoose.Schema(
         student: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            default: null
         },
         studentId: {
             type: String,
             required: true,
             trim: true
         },
+        studentName: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+        rollNumber: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+        department: {
+            type: String,
+            trim: true,
+            default: "MCA"
+        },
+        semester: {
+            type: Number,
+            default: 3
+        },
+        attendance: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: 85
+        },
+        mentorName: {
+            type: String,
+            trim: true,
+            default: "Prof. Aripra Biswas"
+        },
         faculty: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            default: null
         },
         facultyId: {
             type: String,
-            trim: true
+            trim: true,
+            default: "FAC-201"
         },
         academicScore: {
             type: Number,
@@ -33,11 +64,26 @@ const evaluationSchema = new mongoose.Schema(
             min: 0,
             max: 100
         },
+        mentalHealthMetrics: {
+            attentionFocus: { type: Number, min: 0, max: 100, default: 80 },
+            stressResilience: { type: Number, min: 0, max: 100, default: 80 },
+            iotLabPresence: { type: Number, min: 0, max: 100, default: 82 },
+            workstationActivity: { type: Number, min: 0, max: 100, default: 80 },
+            dominantEmotion: { type: String, trim: true, default: "neutral" },
+            mentalState: { type: String, trim: true, default: "Balanced" }
+        },
         facultyDirectScore: {
             type: Number,
             required: true,
             min: 0,
             max: 100
+        },
+        facultyRubric: {
+            technical: { type: Number, min: 0, max: 100, default: 85 },
+            communication: { type: Number, min: 0, max: 100, default: 80 },
+            discipline: { type: Number, min: 0, max: 100, default: 85 },
+            participation: { type: Number, min: 0, max: 100, default: 85 },
+            projectViva: { type: Number, min: 0, max: 100, default: 85 }
         },
         totalPotentialityScore: {
             type: Number,

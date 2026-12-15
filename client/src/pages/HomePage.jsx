@@ -195,8 +195,8 @@ export default function HomePage() {
                   <small style={{ color: 'var(--text-subtle)', fontSize: '0.78rem' }}>Drag sliders to test formula</small>
                 </div>
               </div>
-              <span className={`butter-badge ${parseFloat(simScore) >= 80 ? 'butter-badge-emerald' : parseFloat(simScore) >= 60 ? 'butter-badge-amber' : 'butter-badge-indigo'}`}>
-                {parseFloat(simScore) >= 80 ? 'High Potential' : parseFloat(simScore) >= 60 ? 'Moderate' : 'Developing'}
+              <span className={`butter-badge ${parseFloat(simScore) >= 80 ? 'butter-badge-emerald' : parseFloat(simScore) >= 65 ? 'butter-badge-amber' : 'butter-badge-indigo'}`}>
+                {parseFloat(simScore) >= 80 ? 'High Potential' : parseFloat(simScore) >= 65 ? 'Moderate' : 'Developing'}
               </span>
             </div>
 
@@ -241,7 +241,7 @@ export default function HomePage() {
 
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', color: 'var(--text-slider)', fontWeight: '600', marginBottom: '6px' }}>
-                  <span>IoT &amp; Lab Activity (30%)</span>
+                  <span>Mental Potentiality &amp; IoT (30%)</span>
                   <span style={{ color: '#0891b2' }}>{simIot}%</span>
                 </div>
                 <input
