@@ -26,6 +26,17 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  const handleDemoLogin = (demoRole) => {
+    const isFac = demoRole === 'faculty';
+    loginUser({
+      token: 'demo-static-session',
+      user: isFac
+        ? { id: 'demo-fac', name: 'Prof. Aripra Biswas', email: 'faculty@potentia.edu', role: 'faculty', facultyId: 'FAC-201', department: 'MCA' }
+        : { id: 'demo-stu', name: 'Aarav Sharma', email: 'aarav.sharma@potentia.edu', role: 'student', studentId: 'ST1001', department: 'MCA', session: '2024-2026' }
+    });
+    navigate(isFac ? '/faculty/dashboard' : '/student/dashboard');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -52,7 +63,12 @@ export default function LoginPage() {
         }
       }, 700);
     } catch (err) {
-      setError(err.message || 'Invalid credentials. Please verify your email & password.');
+      if (err.isOffline || err.isStaticHost) {
+        setSuccess('Static demo host detected — launching demo session...');
+        setTimeout(() => handleDemoLogin(role), 500);
+      } else {
+        setError(err.message || 'Invalid credentials. Please verify your email & password.');
+      }
     } finally {
       setLoading(false);
     }
@@ -285,7 +301,27 @@ export default function LoginPage() {
 
         </form>
 
-        <div style={{ textAlign: 'center', marginTop: '24px', color: '#64748b', fontSize: '0.9rem' }}>
+        {/* Quick 1-Click Demo Access */}
+        <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border-subtle)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={() => handleDemoLogin('student')}
+            className="butter-btn butter-btn-secondary"
+            style={{ padding: '9px 10px', fontSize: '0.8rem', cursor: 'pointer' }}
+          >
+            Demo Student
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDemoLogin('faculty')}
+            className="butter-btn butter-btn-secondary"
+            style={{ padding: '9px 10px', fontSize: '0.8rem', cursor: 'pointer' }}
+          >
+            Demo Faculty
+          </button>
+        </div>
+
+        <div style={{ textAlign: 'center', marginTop: '18px', color: '#64748b', fontSize: '0.9rem' }}>
           Don't have an account?{' '}
           <Link to="/register" style={{ color: '#4f46e5', fontWeight: '600', textDecoration: 'none', cursor: 'pointer' }}>
             Register here

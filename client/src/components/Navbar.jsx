@@ -10,7 +10,7 @@ export default function Navbar({ onOpenRoleModal }) {
   const { isLoggedIn, isFaculty, logoutUser } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const [serverOnline, setServerOnline] = useState(false);
+  const [serverOnline, setServerOnline] = useState(null); // null = checking, true = online, false = demo mode
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -130,23 +130,25 @@ export default function Navbar({ onOpenRoleModal }) {
             gap: '6px',
             padding: '5px 12px',
             borderRadius: '999px',
-            background: serverOnline 
-              ? (isDark ? 'rgba(16, 185, 129, 0.15)' : '#ecfdf5') 
-              : (isDark ? 'rgba(239, 68, 68, 0.15)' : '#fef2f2'),
-            border: `1px solid ${serverOnline ? (isDark ? 'rgba(16, 185, 129, 0.3)' : '#a7f3d0') : (isDark ? 'rgba(239, 68, 68, 0.3)' : '#fecaca')}`,
+            background: serverOnline === true
+              ? (isDark ? 'rgba(16, 185, 129, 0.15)' : '#ecfdf5')
+              : serverOnline === false
+                ? (isDark ? 'rgba(79, 70, 229, 0.15)' : '#eef2ff')
+                : (isDark ? 'rgba(245, 158, 11, 0.15)' : '#fffbeb'),
+            border: `1px solid ${serverOnline === true ? (isDark ? 'rgba(16, 185, 129, 0.3)' : '#a7f3d0') : serverOnline === false ? (isDark ? 'rgba(79, 70, 229, 0.3)' : '#c7d2fe') : (isDark ? 'rgba(245, 158, 11, 0.3)' : '#fde68a')}`,
             fontSize: '0.78rem',
             fontWeight: '600',
-            color: serverOnline ? '#10b981' : '#ef4444',
+            color: serverOnline === true ? '#10b981' : serverOnline === false ? '#4f46e5' : '#d97706',
             cursor: 'default'
           }}>
             <span style={{
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              background: serverOnline ? '#10b981' : '#ef4444',
-              boxShadow: serverOnline ? '0 0 8px #10b981' : 'none'
+              background: serverOnline === true ? '#10b981' : serverOnline === false ? '#4f46e5' : '#d97706',
+              boxShadow: serverOnline === true ? '0 0 8px #10b981' : 'none'
             }}></span>
-            <span>{serverOnline ? 'AI Vision Online' : 'Connecting...'}</span>
+            <span>{serverOnline === true ? 'AI Vision Online' : serverOnline === false ? 'Demo Mode' : 'Connecting...'}</span>
           </div>
 
           {/* Desktop Auth Controls */}

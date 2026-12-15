@@ -70,7 +70,11 @@ export default function RegisterPage() {
       setStep(2);
       setTimeout(() => inputRefs[0].current?.focus(), 200);
     } catch (err) {
-      setError(err.message || 'Registration failed. Please check inputs.');
+      if (err.isOffline || err.isStaticHost) {
+        setError('Live OTP registration requires the Express backend. Use Demo Student / Demo Faculty on the Sign In page to explore.');
+      } else {
+        setError(err.message || 'Registration failed. Please check inputs.');
+      }
     } finally {
       setLoading(false);
     }
